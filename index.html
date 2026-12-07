@@ -3514,6 +3514,7 @@ window.executeFolderMove = function () {
 
   const moved = [];
   const skipped = [];
+  const pathMap = {};   // 옛 경로 → 새 경로 (휴지통 단어의 origin 보정용)
 
   roots.forEach(function (root) {
     if (!foldersData[root]) return;
@@ -3537,6 +3538,7 @@ window.executeFolderMove = function () {
     });
     paths.forEach(function (p) {
       nextData[finalPath + p.slice(root.length)] = foldersData[p];
+      pathMap[p] = finalPath + p.slice(root.length);
     });
     foldersData = nextData;
 
@@ -3574,6 +3576,12 @@ window.executeFolderMove = function () {
   }
 
   // DB: 옮긴 폴더(하위 포함)의 folders.name을 UPDATE
+  // 휴지통 단어의 '원래 폴더'도 함께 옮긴다. (복구할 때 새 위치로 돌아가게)
+  if (Array.isArray(foldersData['🗑️ 휴지통'])) {
+    foldersData['🗑️ 휴지통'].forEach(function (w) {
+      if (w && typeof w.origin === 'string' && pathMap[w.origin]) w.origin = pathMap[w.origin];
+    });
+  }
   moved.forEach(function (item) { cloudHandleFolderRename(item.from, item.to); });
 
   saveToLocalStorage();
