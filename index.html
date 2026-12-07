@@ -493,8 +493,10 @@ body {
 .quick-link.trash { box-shadow: inset 0 0 0 1px #fff, inset 3px 0 0 #fb7185; }
 .quick-link-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-link-count { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); flex: 0 0 auto; }
-.edit-bar { display: flex; gap: 8px; width: 100%; margin-top: 12px; flex: 0 0 auto; }
+.edit-bar { display: flex; gap: 8px; width: 100%; margin-top: 12px; flex: 0 0 auto; flex-wrap: wrap; }
 .edit-bar > .btn-block { flex: 1; }
+/* 폴더 선택 모드: 이동(묶기) 버튼은 한 줄 전체, 휴지통 버튼은 그 아래 */
+#folder-bottom-edit .move-btn { flex: 1 1 100%; }
 
 /* ── 검색 & 추가 ────────────────────────────── */
 .search-add-bar { display: flex; gap: 8px; margin-bottom: 10px; width: 100%; flex: 0 0 auto; align-items: stretch; }
@@ -1725,7 +1727,7 @@ body.auth-open .app-container { visibility: hidden; }
         <span class="guide-title">💡 폴더·단어 조작 팁</span>
         <span id="guide-fold-icon" class="guide-fold">▼ 펼치기</span>
       </button>
-      <p id="guide-text-box" class="guide-body" style="display: none;">폴더나 단어를 <b>0.6초 이상 꾹 누르면</b> 사진 앱처럼 선택 모드가 켜집니다. 여러 개를 골라 한 번에 휴지통으로 보낼 수 있어요.<br>폴더를 만들 때 <b>유형(영어·일본어·중국어 단어 / 암기 과목)</b>을 고르면 그에 맞춰 입력 항목과 발음 언어가 바뀝니다. <b>＋ 유형</b>으로 한국사·전기기능사·스페인어처럼 <b>내 유형을 직접 만들어</b> 계속 쓸 수 있어요.<br>단어는 <b>📝 묶음 → 📋 표로 입력</b>에서 차곡차곡 적거나, <b>📷 사진</b>으로 찍어 한 번에 불러올 수 있어요.</p>
+      <p id="guide-text-box" class="guide-body" style="display: none;">폴더나 단어를 <b>0.6초 이상 꾹 누르면</b> 사진 앱처럼 선택 모드가 켜집니다. 여러 개를 골라 한 번에 휴지통으로 보낼 수 있어요. 폴더를 2개 이상 골라 <b>📁 폴더 이동(묶기)</b>를 누르면 새 상위 폴더나 다른 폴더 안으로 한 번에 묶어 넣을 수 있어요.<br>폴더를 만들 때 <b>유형(영어·일본어·중국어 단어 / 암기 과목)</b>을 고르면 그에 맞춰 입력 항목과 발음 언어가 바뀝니다. <b>＋ 유형</b>으로 한국사·전기기능사·스페인어처럼 <b>내 유형을 직접 만들어</b> 계속 쓸 수 있어요.<br>단어는 <b>📝 묶음 → 📋 표로 입력</b>에서 차곡차곡 적거나, <b>📷 사진</b>으로 찍어 한 번에 불러올 수 있어요.</p>
     </div>
 
     <div id="list-folders" class="folder-list"></div>
@@ -1742,6 +1744,7 @@ body.auth-open .app-container { visibility: hidden; }
     </div>
 
     <div id="folder-bottom-edit" class="edit-bar" style="display: none;">
+      <button type="button" class="btn btn-outline move-btn" onclick="openFolderMoveModal()" disabled>📁 폴더 이동(묶기)</button>
       <button type="button" class="btn btn-danger btn-block delete-btn">🗑️ 선택한 폴더 휴지통 보내기</button>
     </div>
   </section>
@@ -1873,6 +1876,20 @@ body.auth-open .app-container { visibility: hidden; }
       <div class="modal-buttons">
         <button class="btn-modal-cancel" onclick="closeRenameModal()">취소</button>
         <button class="btn btn-primary" style="flex:1; padding:13px;" onclick="executeRenameFolder()">변경하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="folder-move-modal">
+    <div class="modal">
+      <h3>📁 폴더 이동(묶기)</h3>
+      <p id="folder-move-count" class="muted" style="text-align: center; margin-bottom: 10px;"></p>
+      <select id="folder-move-target" class="modal-select" onchange="onFolderMoveTargetChange()"></select>
+      <input type="text" id="folder-move-new-name" class="modal-input" placeholder="새 상위 폴더 이름 (예: 영어 시험 대비)" autocomplete="off" style="display: none; margin-top: 8px;" />
+      <p id="folder-move-help" class="muted" style="text-align: center; margin-top: 8px; font-size: 0.79rem; line-height: 1.5; white-space: normal;"></p>
+      <div class="modal-buttons">
+        <button class="btn-modal-cancel" onclick="closeFolderMoveModal()">취소</button>
+        <button class="btn btn-primary" style="flex:1; padding:13px;" onclick="executeFolderMove()">이동하기</button>
       </div>
     </div>
   </div>
@@ -2811,6 +2828,12 @@ function initApp() {
   ui.moveTargetSelect = document.getElementById('move-target-folder');
   ui.moveCountText = document.getElementById('move-count-text');
 
+  ui.folderMoveModal = document.getElementById('folder-move-modal');
+  ui.folderMoveTarget = document.getElementById('folder-move-target');
+  ui.folderMoveNewName = document.getElementById('folder-move-new-name');
+  ui.folderMoveCount = document.getElementById('folder-move-count');
+  ui.folderMoveHelp = document.getElementById('folder-move-help');
+
   ui.tutorialModal = document.getElementById('tutorial-modal');
   ui.flashcardModal = document.getElementById('flashcard-modal');
   ui.wordDetailModal = document.getElementById('word-detail-modal');
@@ -3087,6 +3110,14 @@ function renderFolders() {
       : '🗑️ 휴지통으로 보낼 폴더를 선택';
   }
 
+  const moveBtn = ui.folderBottomEdit.querySelector('.move-btn');
+  if (moveBtn) {
+    moveBtn.disabled = selectedFoldersSet.size === 0;
+    moveBtn.innerText = selectedFoldersSet.size > 0
+      ? '📁 폴더 이동(묶기) · ' + selectedFoldersSet.size + '개'
+      : '📁 폴더 이동(묶기)';
+  }
+
   function isParentCollapsed(folder) {
     const parts = folder.split('/');
     for (let i = 1; i < parts.length; i++) {
@@ -3337,6 +3368,226 @@ window.executeFolderBatchDelete = function (e) {
 };
 
 let folderToRename = "";
+
+// ── 폴더 묶기(이동) ──────────────────────────────
+// 선택한 폴더들을 다른 폴더 안으로 넣거나, 새 상위 폴더를 만들어 그 안에 묶거나,
+// 루트(맨 바깥)로 꺼내는 기능. 하위 폴더는 경로 앞부분만 바뀌어 함께 따라간다.
+const FOLDER_MOVE_ROOT_VALUE = '__folder_move_root__';
+const FOLDER_MOVE_NEW_VALUE = '__folder_move_new__';
+
+function isVirtualFolderName(name) {
+  return name === '⭐ 즐겨찾기' || name === '🗑️ 휴지통';
+}
+
+// 선택 목록에서 실제로 옮길 '루트' 폴더만 추린다.
+// (다른 선택 폴더의 하위 폴더는 루트를 옮길 때 함께 따라가므로 중복 이동하지 않는다)
+function folderMoveRoots() {
+  const list = Array.from(selectedFoldersSet).filter(function (f) {
+    return f && !isVirtualFolderName(f) && !!foldersData[f];
+  });
+  return list.filter(function (f) {
+    return !list.some(function (other) { return other !== f && f.indexOf(other + '/') === 0; });
+  }).sort();
+}
+
+function folderSubtreePaths(root) {
+  return Object.keys(foldersData).filter(function (f) {
+    return f === root || f.indexOf(root + '/') === 0;
+  }).sort();
+}
+
+// 같은 경로가 이미 쓰이고 있는지. 휴지통에 남아 있는 DB 행도 이름이 같으면
+// UPDATE/INSERT가 실패하므로 충돌로 본다.
+function folderMovePathTaken(path, movingSet) {
+  if (movingSet && movingSet[path]) return false;
+  if (foldersData[path]) return true;
+  const row = cloud.folderRows.get(path);
+  return !!(row && row.is_trashed);
+}
+
+function folderMoveCollides(base, suffixes, movingSet) {
+  for (let i = 0; i < suffixes.length; i++) {
+    if (folderMovePathTaken(base + suffixes[i], movingSet)) return true;
+  }
+  return false;
+}
+
+window.openFolderMoveModal = function () {
+  const roots = folderMoveRoots();
+  if (roots.length === 0) return alert("옮길 폴더를 선택해주세요.");
+
+  // 자기 자신과 자기 하위 폴더는 대상 목록에서 빠진다.
+  const invalid = {};
+  roots.forEach(function (root) {
+    folderSubtreePaths(root).forEach(function (p) { invalid[p] = true; });
+  });
+
+  const select = ui.folderMoveTarget;
+  select.innerHTML = '';
+
+  const rootOpt = document.createElement('option');
+  rootOpt.value = FOLDER_MOVE_ROOT_VALUE;
+  rootOpt.textContent = '📂 루트(맨 바깥)로 꺼내기';
+  select.appendChild(rootOpt);
+
+  const newOpt = document.createElement('option');
+  newOpt.value = FOLDER_MOVE_NEW_VALUE;
+  newOpt.textContent = '➕ 새 상위 폴더 만들어서 넣기';
+  select.appendChild(newOpt);
+
+  Object.keys(foldersData).sort().forEach(function (f) {
+    if (isVirtualFolderName(f) || invalid[f]) return;
+    const opt = document.createElement('option');
+    opt.value = f;
+    opt.textContent = '📁 ' + f.replace(/\//g, ' > ') + ' 안으로';
+    select.appendChild(opt);
+  });
+
+  select.value = FOLDER_MOVE_NEW_VALUE;
+  ui.folderMoveCount.innerText = '선택한 폴더 ' + roots.length + '개' +
+    (roots.length <= 3 ? ' (' + roots.map(function (r) { return r.split('/').pop(); }).join(', ') + ')' : '') +
+    '를 옮깁니다.';
+  ui.folderMoveNewName.value = '';
+  ui.folderMoveModal.style.display = 'flex';
+  onFolderMoveTargetChange();
+};
+
+window.closeFolderMoveModal = function () {
+  if (ui.folderMoveModal) ui.folderMoveModal.style.display = 'none';
+};
+
+window.onFolderMoveTargetChange = function () {
+  if (!ui.folderMoveTarget) return;
+  const value = ui.folderMoveTarget.value;
+  const showNew = value === FOLDER_MOVE_NEW_VALUE;
+  ui.folderMoveNewName.style.display = showNew ? 'block' : 'none';
+  ui.folderMoveHelp.innerText = showNew
+    ? '새 폴더를 하나 만들고, 선택한 폴더를 그 안으로 묶어 넣어요. (예: 영어 시험 대비)'
+    : (value === FOLDER_MOVE_ROOT_VALUE
+      ? '선택한 폴더를 맨 바깥으로 꺼내요.'
+      : '선택한 폴더를 그 폴더의 하위 폴더로 넣어요. 하위 폴더도 함께 따라가요.');
+  if (showNew) ui.folderMoveNewName.focus();
+};
+
+let isFolderMoveLock = false;
+window.executeFolderMove = function () {
+  if (isFolderMoveLock) return;
+
+  const roots = folderMoveRoots();
+  if (roots.length === 0) return alert("옮길 폴더를 선택해주세요.");
+
+  const movingSet = {};
+  roots.forEach(function (root) {
+    folderSubtreePaths(root).forEach(function (p) { movingSet[p] = true; });
+  });
+
+  const target = ui.folderMoveTarget.value;
+  let parentPath = '';
+  let makeNewParent = false;
+
+  if (target === FOLDER_MOVE_NEW_VALUE) {
+    const typed = ui.folderMoveNewName.value.trim().replace(/\//g, '').replace(/\s+/g, ' ');
+    if (!typed) { ui.folderMoveNewName.focus(); return alert("새 상위 폴더 이름을 입력해주세요."); }
+    if (isVirtualFolderName(typed)) return alert("사용할 수 없는 폴더 이름입니다.");
+    if (foldersData[typed] || movingSet[typed]) {
+      return alert('"' + typed + '" 폴더가 이미 있어요. 다른 이름을 써 주세요.');
+    }
+    parentPath = typed;
+    makeNewParent = true;
+  } else if (target === FOLDER_MOVE_ROOT_VALUE) {
+    parentPath = '';
+  } else {
+    if (!foldersData[target] || isVirtualFolderName(target)) return alert("이동할 폴더를 다시 선택해주세요.");
+    if (movingSet[target]) return alert("폴더를 자기 자신이나 자기 안으로는 옮길 수 없어요.");
+    parentPath = target;
+  }
+
+  isFolderMoveLock = true;
+
+  // 새 상위 폴더는 먼저 만들어 둔다. (같은 이름의 폴더가 결과로 생기는 경우를 막고,
+  //  아래 충돌 검사에서 "이미 있는 폴더"로 처리되어 선택 폴더가 (2)를 받는다)
+  if (makeNewParent && !foldersData[parentPath]) {
+    foldersData[parentPath] = [];
+    setFolderType(parentPath, getFolderTypeKey(roots[0]));
+    folderCollapsedState[parentPath] = false;
+  }
+
+  const moved = [];
+  const skipped = [];
+
+  roots.forEach(function (root) {
+    if (!foldersData[root]) return;
+    const suffixes = folderSubtreePaths(root).map(function (p) { return p.slice(root.length); });
+    const lastName = root.split('/').pop();
+    const base = parentPath ? (parentPath + '/' + lastName) : lastName;
+    let finalPath = base;
+    let n = 1;
+    while (folderMoveCollides(finalPath, suffixes, movingSet)) {
+      n += 1;
+      finalPath = base + ' (' + n + ')';
+      if (n > 50) break;
+    }
+    if (finalPath === root) { skipped.push(root); return; }
+
+    // 폴더(와 하위 폴더) 경로를 한 번에 바꾼다. 단어 객체는 그대로 따라간다(_id 유지).
+    const paths = folderSubtreePaths(root);
+    const nextData = {};
+    Object.keys(foldersData).forEach(function (k) {
+      if (paths.indexOf(k) === -1) nextData[k] = foldersData[k];
+    });
+    paths.forEach(function (p) {
+      nextData[finalPath + p.slice(root.length)] = foldersData[p];
+    });
+    foldersData = nextData;
+
+    // 유형·접기 상태도 같은 규칙으로 옮긴다.
+    const types = folderMeta.types || (folderMeta.types = {});
+    const nextTypes = {};
+    paths.forEach(function (p) {
+      if (Object.prototype.hasOwnProperty.call(types, p)) nextTypes[finalPath + p.slice(root.length)] = types[p];
+    });
+    paths.forEach(function (p) { delete types[p]; });
+    Object.keys(nextTypes).forEach(function (k) { types[k] = nextTypes[k]; });
+
+    const nextCollapse = {};
+    paths.forEach(function (p) {
+      if (Object.prototype.hasOwnProperty.call(folderCollapsedState, p)) {
+        nextCollapse[finalPath + p.slice(root.length)] = folderCollapsedState[p];
+      }
+      delete folderCollapsedState[p];
+    });
+    Object.keys(nextCollapse).forEach(function (k) { folderCollapsedState[k] = nextCollapse[k]; });
+
+    moved.push({ from: root, to: finalPath });
+  });
+
+  if (moved.length === 0) {
+    if (makeNewParent && foldersData[parentPath] && foldersData[parentPath].length === 0) {
+      delete foldersData[parentPath];
+      setFolderType(parentPath, null);
+      delete folderCollapsedState[parentPath];
+    }
+    isFolderMoveLock = false;
+    window.closeFolderMoveModal();
+    showToast(skipped.length ? '이미 그 위치에 있어요.' : '옮길 폴더가 없어요.');
+    return;
+  }
+
+  // DB: 옮긴 폴더(하위 포함)의 folders.name을 UPDATE
+  moved.forEach(function (item) { cloudHandleFolderRename(item.from, item.to); });
+
+  saveToLocalStorage();
+  saveFolderMeta();
+  window.closeFolderMoveModal();
+  window.exitFolderEditMode();
+  renderFolders();
+
+  const whereLabel = parentPath ? '"' + parentPath.split('/').pop() + '" 안으로' : '맨 바깥으로';
+  showToast('📁 폴더 ' + moved.length + '개를 ' + whereLabel + ' 옮겼어요.' +
+    (skipped.length ? ' (이미 그 자리에 있던 ' + skipped.length + '개 제외)' : ''));
+  setTimeout(function () { isFolderMoveLock = false; }, 400);
+};
+
 window.openRenameModal = function (event, folderName) {
   if (event) event.stopPropagation();
   folderToRename = folderName;
