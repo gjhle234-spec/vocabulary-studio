@@ -820,6 +820,8 @@ body {
   font-family: inherit;
 }
 .quiz-star-btn:hover { background: #fffbeb; }
+/* 예문·영영풀이 트랙: 큰 단어 제목 자리가 비므로 즐겨찾기 버튼을 오른쪽에 둔다 */
+.quiz-card.track-mode .quiz-word-row { justify-content: flex-end; margin-bottom: 0; }
 
 .options-container { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
 .option-btn {
@@ -1637,6 +1639,47 @@ body.auth-open .app-container { visibility: hidden; }
   cursor: pointer;
 }
 
+/* ── 예문 · 영영풀이 · 이어풀기 ─────────────── */
+.quiz-example-box { margin: 10px 0 2px; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
+.quiz-example-en { font-size: 1.04rem; font-weight: 800; line-height: 1.6; color: var(--blue-900); text-align: center; word-break: keep-all; letter-spacing: -0.01em; }
+.quiz-example-en .blank { color: var(--primary); letter-spacing: 0.05em; }
+.quiz-example-ko { font-size: 0.84rem; font-weight: 700; color: var(--text-muted); text-align: center; line-height: 1.55; word-break: keep-all; }
+.quiz-def { font-size: 0.94rem; font-weight: 700; color: var(--blue-900); line-height: 1.6; text-align: center; word-break: keep-all; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; width: 100%; }
+.quiz-hint-toggle { border: 1px dashed var(--primary-line); background: var(--primary-soft); color: var(--primary); font-family: inherit; font-size: 0.78rem; font-weight: 800; padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+.quiz-hint-toggle.open { background: var(--primary); color: #fff; border-style: solid; border-color: var(--primary); }
+.quiz-hint-box { font-size: 0.86rem; font-weight: 800; color: var(--primary); background: #eff6ff; border: 1px solid var(--primary-line); border-radius: 10px; padding: 7px 13px; text-align: center; word-break: keep-all; }
+.quiz-mode-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.quiz-mode-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left; border: 1px solid var(--line-strong); background: #fff; border-radius: 14px; padding: 12px 14px; cursor: pointer; font-family: inherit; transition: .15s; }
+.quiz-mode-btn:hover { border-color: var(--primary-line); background: var(--primary-soft); }
+.quiz-mode-btn b { font-size: 0.92rem; font-weight: 800; color: var(--blue-900); }
+.quiz-mode-btn span { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); line-height: 1.45; }
+.quiz-mode-btn:disabled { opacity: .55; cursor: not-allowed; }
+.quiz-mode-btn:disabled:hover { border-color: var(--line-strong); background: #fff; }
+.match-container { display: none; flex-direction: column; gap: 9px; margin-top: 14px; }
+.match-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.match-col { display: flex; flex-direction: column; gap: 7px; }
+.match-col-title { font-size: 0.68rem; font-weight: 800; color: var(--text-muted); letter-spacing: .04em; text-align: center; }
+.match-card { border: 1px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 9px 10px; font-family: inherit; font-size: 0.77rem; font-weight: 700; color: var(--text-main); cursor: pointer; text-align: left; line-height: 1.45; word-break: break-word; min-height: 46px; transition: .15s; }
+.match-card .m-word { font-size: 0.9rem; font-weight: 800; }
+.match-card.picked { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.match-card.matched { border-color: var(--correct); background: #ecfdf5; color: var(--correct); cursor: default; }
+.match-card.wrong { border-color: var(--wrong); background: #fef2f2; color: var(--wrong); }
+.match-status { font-size: 0.76rem; font-weight: 800; color: var(--text-muted); text-align: center; min-height: 16px; word-break: keep-all; }
+.word-example-line { font-size: 0.73rem; font-weight: 600; color: var(--text-muted); margin-top: 3px; line-height: 1.45; word-break: break-word; }
+.detail-extra { margin-top: 9px; text-align: left; background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.detail-extra .de-label { font-size: 0.66rem; font-weight: 800; color: var(--primary); letter-spacing: .05em; }
+.detail-extra .de-text { font-size: 0.85rem; font-weight: 700; color: var(--text-2); line-height: 1.5; word-break: break-word; }
+.detail-extra .de-ko { color: var(--text-muted); font-size: 0.8rem; }
+.ocr-guide { font-size: 0.71rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); border: 1px dashed var(--primary-line); border-radius: 9px; padding: 6px 9px; margin-bottom: 7px; text-align: left; line-height: 1.45; word-break: keep-all; }
+.entry-table:not(.with-extras) .extra-col { display: none; }
+.entry-table.with-extras th.col-en, .entry-table.with-extras td.col-en { width: 19%; }
+.entry-table.with-extras th.col-pos, .entry-table.with-extras td.col-pos { width: 12%; }
+.entry-table.with-extras th.col-ko, .entry-table.with-extras td.col-ko { width: 16%; }
+.entry-table.with-extras th.col-ex, .entry-table.with-extras td.col-ex { width: 24%; }
+.entry-table.with-extras th.col-exko, .entry-table.with-extras td.col-exko { width: 15%; }
+.entry-table.with-extras th.col-def, .entry-table.with-extras td.col-def { width: 20%; }
+.entry-table.with-extras { table-layout: fixed; min-width: 660px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
@@ -1838,6 +1881,16 @@ body.auth-open .app-container { visibility: hidden; }
       </div>
 
       <div id="quiz-sub-hint" class="quiz-sub-hint"></div>
+
+      <div id="quiz-example-box" class="quiz-example-box" style="display: none;">
+        <p id="quiz-example-en" class="quiz-example-en"></p>
+        <p id="quiz-example-ko" class="quiz-example-ko" style="display: none;"></p>
+        <p id="quiz-def" class="quiz-def" style="display: none;"></p>
+        <button type="button" class="quiz-hint-toggle" id="quiz-hint-toggle" onclick="toggleQuizMeaningHint(event)" aria-expanded="false">💡 뜻 힌트</button>
+        <div class="quiz-hint-box" id="quiz-hint-box" style="display: none;"></div>
+      </div>
+
+      <div id="match-container" class="match-container"></div>
       <div id="quiz-pos-container" class="pos-row"></div>
 
       <div class="hint-text" id="hint-text" style="display: none;"><span id="hint-label">초성 힌트:</span> <span id="hint-value"></span></div>
@@ -1927,6 +1980,17 @@ body.auth-open .app-container { visibility: hidden; }
         <h3 id="detail-en" style="font-size: 1.7rem; color: var(--blue-900); margin-bottom: 8px; font-weight: 800; letter-spacing: -0.04em;"></h3>
         <div id="detail-pos" style="margin-bottom: 10px; display:flex; gap:5px; justify-content:center; flex-wrap:wrap;"></div>
         <p id="detail-ko" style="font-size: 1.05rem; font-weight: 700; background: #f8fafc; border: 1px solid var(--line); padding: 14px; border-radius: 12px; color: var(--text-2);"></p>
+        <div id="detail-extras" style="display: none;">
+          <div class="detail-extra" id="detail-example-wrap">
+            <span class="de-label">📝 예문</span>
+            <span class="de-text" id="detail-example"></span>
+            <span class="de-text de-ko" id="detail-example-ko"></span>
+          </div>
+          <div class="detail-extra" id="detail-def-wrap">
+            <span class="de-label">📖 영영풀이</span>
+            <span class="de-text" id="detail-def"></span>
+          </div>
+        </div>
         <span id="detail-folder" class="folder-chip detail-folder-chip" style="display: none;"></span>
         <div class="modal-buttons" style="margin-top: 14px;">
           <button class="btn btn-outline" id="detail-tts-btn" onclick="speakDetailWord()">🔊 발음</button>
@@ -1949,6 +2013,20 @@ body.auth-open .app-container { visibility: hidden; }
         <div class="detail-field">
           <label for="edit-word-ko" id="lbl-edit-ko">뜻 / 내용</label>
           <input type="text" id="edit-word-ko" class="modal-input" autocomplete="off" />
+        </div>
+        <div id="edit-word-extras">
+          <div class="detail-field">
+            <label for="edit-word-example">예문 (영어) <span>(선택)</span></label>
+            <input type="text" id="edit-word-example" class="modal-input" placeholder="예: She bought a fresh apple." autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="detail-field">
+            <label for="edit-word-example-ko">예문 직독직해 (한글) <span>(선택)</span></label>
+            <input type="text" id="edit-word-example-ko" class="modal-input" placeholder="예: 그녀는 신선한 사과를 샀다." autocomplete="off" />
+          </div>
+          <div class="detail-field">
+            <label for="edit-word-def">영영풀이 <span>(선택)</span></label>
+            <input type="text" id="edit-word-def" class="modal-input" placeholder="예: a round fruit with red or green skin" autocomplete="off" spellcheck="false" />
+          </div>
         </div>
         <p id="edit-word-error" class="detail-error"></p>
         <div class="modal-buttons">
@@ -1994,6 +2072,14 @@ body.auth-open .app-container { visibility: hidden; }
         <input type="text" id="new-pos" placeholder="예: [명사] [동사]" class="modal-input" autocomplete="off" />
         <label id="lbl-new-ko" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">한글 뜻 <span style="font-weight: 500; color: var(--text-muted);">(여러 개일 경우 쉼표/띄어쓰기)</span></label>
         <input type="text" id="new-ko" placeholder="예: 사과, (능금)" class="modal-input" autocomplete="off" />
+        <div id="new-word-extras">
+          <label for="new-example" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px; display: block;">예문 (영어) <span style="font-weight: 500; color: var(--text-muted);">(선택 · 예문 훈련에 쓰여요)</span></label>
+          <input type="text" id="new-example" placeholder="예: She bought a fresh apple." class="modal-input" autocomplete="off" spellcheck="false" />
+          <label for="new-example-ko" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px; display: block;">예문 직독직해 (한글) <span style="font-weight: 500; color: var(--text-muted);">(선택)</span></label>
+          <input type="text" id="new-example-ko" placeholder="예: 그녀는 신선한 사과를 샀다." class="modal-input" autocomplete="off" />
+          <label for="new-def" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px; display: block;">영영풀이 <span style="font-weight: 500; color: var(--text-muted);">(선택 · 영영풀이 훈련에 쓰여요)</span></label>
+          <input type="text" id="new-def" placeholder="예: a round fruit with red or green skin" class="modal-input" autocomplete="off" spellcheck="false" />
+        </div>
       </div>
       <div class="modal-buttons">
         <button class="btn-modal-cancel" onclick="closeAddWordModal()">취소</button>
@@ -2028,18 +2114,25 @@ body.auth-open .app-container { visibility: hidden; }
 
       <div id="bulk-pane-table" style="display: none;">
         <div class="table-tools">
-          <button type="button" class="btn btn-secondary" onclick="pickVocabPhoto()">📷 사진에서 단어 불러오기</button>
+          <button type="button" class="btn btn-secondary" id="btn-ocr-photo" onclick="pickVocabPhoto()">📷 사진에서 단어 불러오기</button>
           <button type="button" class="btn btn-outline" onclick="saveTableDraft(true)">💾 임시 저장</button>
+        </div>
+        <p class="ocr-guide" id="ocr-guide">📷 인쇄된 <b>'단어 + 뜻'</b> 부분만 잘라서 찍으면 가장 정확해요</p>
+        <div class="table-tools">
+          <button type="button" class="btn btn-outline" id="btn-toggle-extras" onclick="toggleTableExtraColumns()">＋ 예문·영영풀이 칸</button>
         </div>
         <input type="file" id="vocab-photo-input" accept="image/*" style="display: none;" onchange="handleVocabPhoto(event)">
         <div id="table-status" class="table-status"></div>
         <div class="table-wrap">
-          <table class="entry-table">
+          <table class="entry-table" id="entry-table">
             <thead>
               <tr>
                 <th class="col-en" id="th-table-en">단어</th>
                 <th class="col-pos" id="th-table-pos">품사</th>
                 <th id="th-table-ko">뜻</th>
+                <th class="extra-col col-ex" id="th-table-example">예문</th>
+                <th class="extra-col col-exko" id="th-table-example-ko">직독직해</th>
+                <th class="extra-col col-def" id="th-table-def">영영풀이</th>
                 <th aria-label="줄 삭제"></th>
               </tr>
             </thead>
@@ -2162,6 +2255,28 @@ body.auth-open .app-container { visibility: hidden; }
       <div class="modal-buttons">
         <button class="btn-modal-cancel" onclick="closeMoveModal()">취소</button>
         <button class="btn btn-primary" style="flex:1; padding:13px;" onclick="executeMove()">이동하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="quiz-mode-modal">
+    <div class="modal" style="max-width: 420px;">
+      <h3 id="quiz-mode-title">🚀 어떤 훈련으로 외울까요?</h3>
+      <p id="quiz-mode-desc" class="muted" style="text-align:center; margin-top:6px; line-height:1.5; white-space:normal;">같은 단어를 세 가지 방법으로 연습할 수 있어요.</p>
+      <div class="quiz-mode-list" id="quiz-mode-list"></div>
+      <div class="modal-buttons">
+        <button class="btn-modal-cancel" onclick="closeQuizModeModal()">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="quiz-resume-modal">
+    <div class="modal" style="max-width: 400px;">
+      <h3>🔁 이어서 풀까요?</h3>
+      <p id="quiz-resume-text" class="muted" style="text-align:center; margin-top:8px; line-height:1.6; white-space:normal;">이전에 풀던 기록이 있어요.</p>
+      <div class="modal-buttons">
+        <button class="btn-modal-cancel" onclick="startQuizFresh()">처음부터 새로 풀기</button>
+        <button class="btn btn-primary" style="flex:1; padding:13px;" onclick="resumeQuizProgress()">이어서 풀기</button>
       </div>
     </div>
   </div>
@@ -2504,6 +2619,18 @@ let quizReview = null;
 let quizStartedAt = 0;
 let quizTimerId = null;
 
+// 훈련 트랙: 'basic'(기본 뜻) / 'example'(예문) / 'def'(영영풀이)
+let quizTrack = 'basic';
+let trackQueue = [];       // 이번 단계에 남은 단어
+let trackNext = [];        // 틀렸거나 다시 볼 단어
+let trackCurrent = null;
+let trackRound = null;     // 2단계 짝짓기: { items, matched[], left[], right[], picked }
+let quizFinished = false;
+let pendingResumeRecord = null;
+let quizHintOpen = false;
+// 훈련 중간 저장(localStorage). 폴더키 + 모드별로 하나씩 둔다.
+const QUIZ_PROGRESS_KEY = 'my_vocab_quiz_progress_v1';
+
 let newFolderType = 'en';
 
 const ui = {};
@@ -2519,6 +2646,109 @@ function escapeHTML(value) {
   return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
+}
+
+// ==========================================
+// 0-1a. 예문 · 영영풀이 (선택 입력)
+// ==========================================
+// DB 컬럼 이름과 앱 안의 단어 객체가 같은 이름을 쓴다(Supabase words 테이블).
+const EXTRA_FIELDS = ['example_sentence', 'example_ko', 'eng_def'];
+
+function cleanText(value) {
+  return String(value === null || value === undefined ? '' : value).replace(/\u00a0/g, ' ').trim();
+}
+
+function getValueOf(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '';
+}
+
+function getWordExample(w) {
+  if (!w) return '';
+  return cleanText(w.example_sentence != null ? w.example_sentence : w.exampleSentence);
+}
+
+function getWordExampleKo(w) {
+  if (!w) return '';
+  return cleanText(w.example_ko != null ? w.example_ko : w.exampleKo);
+}
+
+function getWordDef(w) {
+  if (!w) return '';
+  return cleanText(w.eng_def != null ? w.eng_def : w.engDef);
+}
+
+function hasWordExtras(w) {
+  return !!(getWordExample(w) || getWordExampleKo(w) || getWordDef(w));
+}
+
+function setWordExtras(word, raw) {
+  if (!word || !raw) return;
+  EXTRA_FIELDS.forEach(function (field) {
+    const value = cleanText(raw[field]);
+    if (value) word[field] = value;
+    else delete word[field];
+    // 예전 이름(camelCase)이 남아 있으면 지운다.
+    const camel = field === 'example_sentence' ? 'exampleSentence' : (field === 'example_ko' ? 'exampleKo' : 'engDef');
+    if (!value) delete word[camel];
+  });
+}
+
+function escapeRegExp(value) {
+  return String(value === null || value === undefined ? '' : value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// 예문·영영풀이 속 목표 단어를 ____로 가린다 (대소문자·단순 어미 변화 포함).
+const WORD_SUFFIXES = ['ing', 'ies', 'ied', 'est', 'es', 'ed', 'er', 'ly', 's', 'd'];
+function blankWordInText(sentence, word) {
+  const text = cleanText(sentence);
+  const base = cleanText(word);
+  if (!text || !base) return escapeHTML(text);
+
+  const tokens = base.split(/\s+/).filter(function (t) { return t.length > 0; });
+  const variants = [];
+  const add = function (v) { if (v && variants.indexOf(v) === -1) variants.push(v); };
+  add(base);
+  if (tokens.length > 1) {
+    add(tokens[0]);
+    add(tokens[tokens.length - 1]);
+  }
+  if (tokens.length === 1) {
+    const t = tokens[0];
+    if (/[a-z]e$/i.test(t) && t.length > 3) add(t.slice(0, -1)); // use → using
+    if (/[a-z]y$/i.test(t) && t.length > 3) add(t.slice(0, -1) + 'i'); // study → studied
+    if (/[^aeiou][a-z]$/i.test(t) && t.length > 3) add(t + t.slice(-1)); // stop → stopped
+  }
+  if (!variants.length) return escapeHTML(text);
+
+  const pattern = '\\b(?:' + variants.map(escapeRegExp).join('|') + ')(?:' + WORD_SUFFIXES.join('|') + ')?\\b';
+  let out = text;
+  try {
+    out = text.replace(new RegExp(pattern, 'gi'), '____');
+    if (out === text) out = text.replace(new RegExp('(?:' + variants.map(escapeRegExp).join('|') + ')(?:' + WORD_SUFFIXES.join('|') + ')?', 'gi'), '____');
+  } catch (e) {
+    out = text;
+  }
+  return escapeHTML(out);
+}
+
+function blankWordHTML(sentence, word) {
+  return blankWordInText(sentence, word).replace(/_{4,}/g, '<span class="blank">____</span>');
+}
+
+// 한글 직독직해 속 목표 단어의 뜻도 (____)로 가린다.
+function blankKoreanInText(koText, koMeaning, keepBlank) {
+  const text = cleanText(koText);
+  if (!text) return '';
+  const chunks = cleanText(koMeaning).replace(/\(.*?\)/g, '').split(/[,/]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  let out = text;
+  chunks.forEach(function (chunk) {
+    const core = chunk.replace(/\s+/g, '');
+    if (!core) return;
+    const pattern = core.split('').map(escapeRegExp).join('\\s*') + '(?:은|는|을|를|이|가|에|에서|으로|로|와|과|도|만|의|들|이다|인|하게|한|된)?';
+    try { out = out.replace(new RegExp(pattern, 'g'), keepBlank ? '(____)' : '____'); } catch (e) { /* 패턴 오류는 무시 */ }
+  });
+  return escapeHTML(out).replace(/\(_{4,}\)/g, '<span class="blank">(____)</span>');
 }
 
 function dedupeList(list) {
@@ -2649,17 +2879,41 @@ function parseVocabLine(line, memo, allowLoose) {
 }
 
 // 사진에서 읽은 글자 덩어리 → 표 행 목록
+//  - 앞쪽 쪽수 숫자("12 apple 사과"), 머리말·꾸밈줄, 3단어 이상 긴 영어 예문/노이즈 줄을 걸러 낸다.
 function parseOcrText(text) {
   const rows = [];
   String(text === null || text === undefined ? '' : text).split(/\r?\n/).forEach(function (rawLine) {
-    const raw = rawLine.replace(/\u00a0/g, ' ').trim();
+    let raw = rawLine.replace(/\u00a0/g, ' ').replace(/[|¦]/g, ' ').trim();
     if (!raw) return;
-    if (/^[\-=_*~·•\.\s]{2,}$/.test(raw)) return; // 구분선
-    if (/^[A-Za-z]{1,2}$/.test(raw)) return; // 노이즈
+    raw = raw.replace(/^\d{1,3}\s+/, '');            // 앞쪽 쪽수·줄번호
+    raw = raw.replace(/^[\-\*\u2022\u00b7\u25cf\u25cb\u25e6\u2023\u25a0\u25a1]+\s*/, '');
+    raw = raw.replace(/\s{2,}/g, ' ').trim();
+    if (!raw) return;
+    if (/^[\-=_*~\u00b7\u2022.\s]{2,}$/.test(raw)) return;                 // 구분선
+    if (/^[A-Za-z]{1,2}$/.test(raw)) return;                               // 노이즈 글자
+    if (!/[A-Za-z0-9\uac00-\ud7a3]/.test(raw)) return;
+    if (/^[\d\s.,%-]+$/.test(raw)) return;                                  // 숫자만 있는 줄
+
     const parsed = parseVocabLine(raw, false, true);
     if (!parsed) return;
     if (!parsed.en && !parsed.ko) return;
     if ((parsed.en + parsed.ko).replace(/\s/g, '').length < 2) return;
+
+    const enWords = parsed.en.split(/\s+/).filter(function (w) { return w.length > 0; });
+    const koreanInKo = /[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/.test(parsed.ko);
+    const englishInKo = (parsed.ko.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
+    // 예문은 마침표로 끝나고 단어가 많은 경우가 많다 → 표에 넣지 않는다.
+    if (/[.!?]$/.test(raw) && enWords.length >= 3) return;
+    // 3단어 이상 긴 영어 줄은 뜻이 한글로 없거나 한글 몫에도 영어가 많으면 노이즈로 본다.
+    if (enWords.length >= 3 && (!koreanInKo || englishInKo >= 3)) return;
+    if (enWords.length >= 5) return;
+    // 뜻 칸에 한글이 없고 영어만 있으면(예: "climb delicious"처럼 두 칸이 붙어 읽힌 경우) 노이즈로 본다.
+    if (!koreanInKo && englishInKo >= 1 && (/[\t]|\s{2,}|[:=：]/.test(raw) || enWords.length >= 2)) return;
+    // 뜻 없이 두 단어 이상 영어만 있는 줄(예: "c d")도 노이즈
+    if (!parsed.ko && enWords.length >= 2) return;
+    if (!parsed.en && parsed.ko.length > 60) return;
+    if (!koreanInKo && enWords.length >= 3) return;
+    if (raw.length > 90) return;
     rows.push(parsed);
   });
   return rows;
@@ -2947,6 +3201,31 @@ function applyTutorialContent(isPrestart) {
   if (title) title.innerText = isPrestart ? '🚀 훈련 시작 전에 잠깐!' : '📖 암기 훈련 가이드';
   if (btn) btn.innerText = isPrestart ? '🚀 훈련 시작!' : '확인했습니다!';
   if (box) box.checked = isTrainingGuideHidden();
+
+  // 예문 / 영영풀이 훈련은 단계 설명이 다르다.
+  if (quizTrack === 'example' || quizTrack === 'def') {
+    const isDef = quizTrack === 'def';
+    if (title) title.innerText = isPrestart ? '🚀 훈련 시작 전에 잠깐!' : (isDef ? '📖 영영풀이 훈련 가이드' : '📝 예문 훈련 가이드');
+    const trackTitles = isDef
+      ? ['1단계: 영영풀이 4지선다', '2단계: 4개 짝짓기', '3단계: 스펠링 직접 입력']
+      : ['1단계: 빈칸 예문 4지선다', '2단계: 4개 짝짓기', '3단계: 스펠링 직접 입력'];
+    const trackDescs = isDef
+      ? ['영영풀이를 보고 4개의 단어 중 맞는 것을 고르세요. 막히면 💡 뜻 힌트를 누르세요.', '영영풀이 4개와 단어 4개를 짝지어 이어 보세요.', '영영풀이만 보고 영단어 스펠링을 직접 입력하세요.']
+      : ['빈칸 예문과 직독직해를 보고 알맞은 단어를 고르세요. 뜻 힌트도 쓸 수 있어요.', '빈칸 예문 4개와 단어 4개를 짝지어 이어 보세요.', '해석·보기 없이 빈칸 예문만 보고 스펠링을 직접 입력하세요.'];
+    if (steps) {
+      steps.innerHTML = '';
+      trackTitles.forEach(function (t, i) {
+        const div = document.createElement('div');
+        div.className = 'tutorial-step';
+        div.innerHTML = '<div class="step-num">' + (i + 1) + '</div><div class="step-content"><h4>' + escapeHTML(t) + '</h4><p>' + escapeHTML(trackDescs[i]) + '</p></div>';
+        steps.appendChild(div);
+      });
+    }
+    if (tip) {
+      tip.innerHTML = '<b>💡 채점 팁</b><br>- 예문·영영풀이 속 목표 단어는 <b>____</b>로 가렸어요.<br>- 대소문자와 단순 어미 변화(s, ed, ing…)는 같은 단어로 봐요.<br>- 틀린 단어는 뒤에서 <b>한 번 더</b> 나옵니다.';
+    }
+    return;
+  }
 
   const titles = reverse
     ? (memo
@@ -4479,6 +4758,21 @@ function renderManageList(filterText) {
     }
     textSpan.appendChild(subRow);
 
+    // 예문·영영풀이가 있으면 카드에서도 바로 확인할 수 있게 한 줄 보여 준다.
+    const cardExample = getWordExample(item);
+    const cardDef = getWordDef(item);
+    if (cardExample) {
+      const exLine = document.createElement('div');
+      exLine.className = 'word-example-line';
+      exLine.textContent = '📝 ' + cardExample;
+      textSpan.appendChild(exLine);
+    } else if (cardDef) {
+      const defLine = document.createElement('div');
+      defLine.className = 'word-example-line';
+      defLine.textContent = '📖 ' + cardDef;
+      textSpan.appendChild(defLine);
+    }
+
     wrapper.appendChild(textSpan);
     li.appendChild(wrapper);
 
@@ -4711,11 +5005,19 @@ function applyAddWordLabels() {
   if (ui.newEn) ui.newEn.placeholder = cfg.placeholderEn;
   if (ui.newPos) ui.newPos.placeholder = cfg.placeholderPos;
   if (ui.newKo) ui.newKo.placeholder = cfg.placeholderKo;
+
+  // 예문·영영풀이는 영어 단어 계열 폴더에서만 의미가 있어, 암기 카드 폴더에선 접어 둔다.
+  const extrasBox = document.getElementById('new-word-extras');
+  if (extrasBox) extrasBox.style.display = memo ? 'none' : 'block';
 }
 
 window.closeAddWordModal = function () {
   ui.addModal.style.display = 'none';
   ui.newEn.value = ''; ui.newKo.value = ''; ui.newPos.value = '';
+  ['new-example', 'new-example-ko', 'new-def'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
 };
 
 window.addNewWord = function () {
@@ -4734,7 +5036,18 @@ window.addNewWord = function () {
   if (matches) posArr = matches.map(function (m) { return m.replace(/\[|\]/g, '').trim(); });
   else if (rawPos) posArr = [rawPos];
 
-  foldersData[currentFolderId].push({ en: en, ko: ko, pos: posArr, isFavorite: false });
+  foldersData[currentFolderId].push({
+    en: en,
+    ko: ko,
+    pos: posArr,
+    isFavorite: false,
+    example_sentence: cleanText(getValueOf('new-example')),
+    example_ko: cleanText(getValueOf('new-example-ko')),
+    eng_def: cleanText(getValueOf('new-def'))
+  });
+  // 비어 있는 선택 칸은 저장하지 않는다.
+  const added = foldersData[currentFolderId][foldersData[currentFolderId].length - 1];
+  EXTRA_FIELDS.forEach(function (f) { if (!added[f]) delete added[f]; });
   selectedWordsSet.add(en);
   saveToLocalStorage();
   window.closeAddWordModal();
@@ -4749,6 +5062,8 @@ const TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tess
 let bulkTabMode = 'text';
 let tableAutosaveTimer = null;
 let tesseractPromise = null;
+// 표에 예문·직독직해·영영풀이 칸을 함ꔴ 보여 줄지 (모바일에선 기본으로 접어 둔다)
+let tableExtraColumns = false;
 // 사진 인식 결과·초안 복원 안내처럼 잠시 보여 줘야 하는 문구는 자동 저장 표시로 지우지 않는다.
 let tableStatusSticky = false;
 
@@ -4764,7 +5079,7 @@ function tablePlaceholders() {
 function makeEmptyTableRows(count) {
   const rows = [];
   const n = Math.max(1, count || TABLE_DEFAULT_ROWS);
-  for (let i = 0; i < n; i++) rows.push({ en: '', pos: '', ko: '' });
+  for (let i = 0; i < n; i++) rows.push({ en: '', pos: '', ko: '', example_sentence: '', example_ko: '', eng_def: '' });
   return rows;
 }
 
@@ -4804,8 +5119,28 @@ function buildTableRow(row, withPlaceholder) {
   posCell.appendChild(makeTableCellInput('pos', data.pos, ph.pos));
 
   const koCell = document.createElement('td');
-  koCell.className = 'table-cell';
+  koCell.className = 'table-cell col-ko';
   koCell.appendChild(makeTableCellInput('ko', data.ko, ph.ko));
+
+  tr.appendChild(enCell);
+  tr.appendChild(posCell);
+  tr.appendChild(koCell);
+
+  if (tableExtraColumns) {
+    const phEx = withPlaceholder ? '예: She bought a fresh apple.' : '';
+    const exCell = document.createElement('td');
+    exCell.className = 'table-cell extra-col col-ex';
+    exCell.appendChild(makeTableCellInput('example_sentence', data.example_sentence, phEx));
+    const exKoCell = document.createElement('td');
+    exKoCell.className = 'table-cell extra-col col-exko';
+    exKoCell.appendChild(makeTableCellInput('example_ko', data.example_ko, withPlaceholder ? '예: 그녀는 신선한 사과를 샀다.' : ''));
+    const defCell = document.createElement('td');
+    defCell.className = 'table-cell extra-col col-def';
+    defCell.appendChild(makeTableCellInput('eng_def', data.eng_def, withPlaceholder ? '예: a round fruit' : ''));
+    tr.appendChild(exCell);
+    tr.appendChild(exKoCell);
+    tr.appendChild(defCell);
+  }
 
   const delCell = document.createElement('td');
   delCell.className = 'row-del-cell';
@@ -4816,10 +5151,6 @@ function buildTableRow(row, withPlaceholder) {
   delBtn.title = '이 줄 지우기';
   delBtn.addEventListener('click', function () { removeTableRow(tr); });
   delCell.appendChild(delBtn);
-
-  tr.appendChild(enCell);
-  tr.appendChild(posCell);
-  tr.appendChild(koCell);
   tr.appendChild(delCell);
   return tr;
 }
@@ -4830,8 +5161,19 @@ function renderTableRows(rows) {
   tbody.innerHTML = '';
   const list = (rows && rows.length) ? rows : makeEmptyTableRows(TABLE_DEFAULT_ROWS);
   list.forEach(function (r, i) { tbody.appendChild(buildTableRow(r, i === 0)); });
+  const table = document.getElementById('entry-table');
+  if (table) table.classList.toggle('with-extras', !!tableExtraColumns);
+  const toggle = document.getElementById('btn-toggle-extras');
+  if (toggle) toggle.innerText = tableExtraColumns ? '－ 예문·영영풀이 칸 접기' : '＋ 예문·영영풀이 칸';
   updateTableHeaders();
 }
+
+window.toggleTableExtraColumns = function () {
+  const rows = collectTableRows();
+  tableExtraColumns = !tableExtraColumns;
+  renderTableRows(rows.length ? rows : makeEmptyTableRows(TABLE_DEFAULT_ROWS));
+  scheduleTableAutosave();
+};
 
 function collectTableRows() {
   const tbody = document.getElementById('entry-table-body');
@@ -4842,7 +5184,14 @@ function collectTableRows() {
       const el = tr.querySelector('input[data-field="' + field + '"]');
       return el ? el.value.trim() : '';
     };
-    rows.push({ en: read('en'), pos: read('pos'), ko: read('ko') });
+    rows.push({
+      en: read('en'),
+      pos: read('pos'),
+      ko: read('ko'),
+      example_sentence: read('example_sentence'),
+      example_ko: read('example_ko'),
+      eng_def: read('eng_def')
+    });
   });
   return rows;
 }
@@ -4866,7 +5215,10 @@ function loadTableDraftRows() {
       return {
         en: r && r.en != null ? String(r.en) : '',
         pos: r && r.pos != null ? String(r.pos) : '',
-        ko: r && r.ko != null ? String(r.ko) : ''
+        ko: r && r.ko != null ? String(r.ko) : '',
+        example_sentence: r && r.example_sentence != null ? String(r.example_sentence) : '',
+        example_ko: r && r.example_ko != null ? String(r.example_ko) : '',
+        eng_def: r && r.eng_def != null ? String(r.eng_def) : ''
       };
     });
   } catch (e) {
@@ -4875,11 +5227,11 @@ function loadTableDraftRows() {
 }
 
 function rowsHaveContent(rows) {
-  return (rows || []).some(function (r) { return (r.en || r.ko || r.pos || '').trim().length > 0; });
+  return (rows || []).some(function (r) { return (r.en || r.ko || r.pos || r.example_sentence || r.example_ko || r.eng_def || '').trim().length > 0; });
 }
 
 function saveTableDraft(manual) {
-  const rows = collectTableRows().filter(function (r) { return r.en || r.ko || r.pos; });
+  const rows = collectTableRows().filter(function (r) { return r.en || r.ko || r.pos || r.example_sentence || r.example_ko || r.eng_def; });
   writeRawData(TABLE_DRAFT_KEY, JSON.stringify({ rows: rows, savedAt: Date.now() }));
   if (tableAutosaveTimer) { clearTimeout(tableAutosaveTimer); tableAutosaveTimer = null; }
   if (!manual && tableStatusSticky) return;
@@ -4956,6 +5308,8 @@ function handleTableCellKey(e) {
 function initBulkTable() {
   const draft = loadTableDraftRows();
   const hasDraft = rowsHaveContent(draft);
+  // 예전에 예문 칸을 열어 두고 적던 내용이 있으면 그대로 열어 준다.
+  if (draft && draft.some(function (r) { return (r.example_sentence || r.example_ko || r.eng_def || '').trim().length > 0; })) tableExtraColumns = true;
   renderTableRows(hasDraft ? draft : makeEmptyTableRows(TABLE_DEFAULT_ROWS));
   if (hasDraft) {
     const n = draft.filter(function (r) { return (r.en || r.ko || r.pos || '').trim(); }).length;
@@ -5137,7 +5491,10 @@ function executeTableAdd() {
       en: en,
       ko: row.ko.replace(/\s{2,}/g, ' '),
       pos: parsePosInput(row.pos),
-      isFavorite: false
+      isFavorite: false,
+      example_sentence: cleanText(row.example_sentence),
+      example_ko: cleanText(row.example_ko),
+      eng_def: cleanText(row.eng_def)
     });
     selectedWordsSet.add(en);
     added++;
@@ -5377,6 +5734,23 @@ function renderDetailContent(item, folderName) {
     : '';
   document.getElementById('detail-ko').innerText = item.ko;
 
+  // 예문·직독직해·영영풀이가 있을 때만 보여 준다.
+  const extrasBox = document.getElementById('detail-extras');
+  const exWrap = document.getElementById('detail-example-wrap');
+  const defWrap = document.getElementById('detail-def-wrap');
+  const exEl = document.getElementById('detail-example');
+  const exKoEl = document.getElementById('detail-example-ko');
+  const defEl = document.getElementById('detail-def');
+  const ex = getWordExample(item);
+  const exKo = getWordExampleKo(item);
+  const def = getWordDef(item);
+  if (exWrap) exWrap.style.display = (ex || exKo) ? 'flex' : 'none';
+  if (defWrap) defWrap.style.display = def ? 'flex' : 'none';
+  if (exEl) exEl.innerText = ex;
+  if (exKoEl) { exKoEl.innerText = exKo; exKoEl.style.display = exKo ? 'block' : 'none'; }
+  if (defEl) defEl.innerText = def;
+  if (extrasBox) extrasBox.style.display = (ex || exKo || def) ? 'block' : 'none';
+
   const folderEl = document.getElementById('detail-folder');
   const openFolderBtn = document.getElementById('detail-open-folder');
   if (folderEl) {
@@ -5460,6 +5834,15 @@ window.startWordEdit = function () {
   if (posEl) posEl.placeholder = memo ? '예: [삼국시대] 또는 삼국시대' : '예: [명사] 또는 명사';
   if (err) { err.style.display = 'none'; err.innerText = ''; }
 
+  const extrasBox = document.getElementById('edit-word-extras');
+  if (extrasBox) extrasBox.style.display = memo ? 'none' : 'block';
+  const exEl = document.getElementById('edit-word-example');
+  const exKoEl = document.getElementById('edit-word-example-ko');
+  const defEl = document.getElementById('edit-word-def');
+  if (exEl) exEl.value = getWordExample(detailItem);
+  if (exKoEl) exKoEl.value = getWordExampleKo(detailItem);
+  if (defEl) defEl.value = getWordDef(detailItem);
+
   const view = document.getElementById('detail-view');
   const edit = document.getElementById('detail-edit');
   if (view) view.style.display = 'none';
@@ -5499,6 +5882,15 @@ window.saveWordEdit = function () {
   ref.word.en = newEn;
   ref.word.ko = newKo.replace(/\s{2,}/g, ' ');
   ref.word.pos = parsePosInput(posEl ? posEl.value : '');
+  if (memo) {
+    setWordExtras(ref.word, {});
+  } else {
+    setWordExtras(ref.word, {
+      example_sentence: getValueOf('edit-word-example'),
+      example_ko: getValueOf('edit-word-example-ko'),
+      eng_def: getValueOf('edit-word-def')
+    });
+  }
 
   if (oldEn !== newEn) {
     if (selectedWordsSet.has(oldEn)) selectedWordsSet.delete(oldEn);
@@ -5702,19 +6094,273 @@ function applyDirectionLabels() {
   if (desc) desc.innerText = '어떤 방향으로 외워볼까요? 둘 다 3단계로 진행돼요.';
 }
 
+// ── 훈련 트랙 선택 · 중간 저장/이어풀기 ──
+function quizModeKey(track, direction) {
+  const t = track || quizTrack;
+  if (t === 'basic') return 'basic:' + ((direction || quizDirection) === 'en' ? 'en' : 'ko');
+  return t === 'def' ? 'def' : 'example';
+}
+
+function trackLabelOf(track) {
+  if (track === 'example') return '📝 예문 훈련';
+  if (track === 'def') return '📖 영영풀이 훈련';
+  return '기본 뜻 훈련';
+}
+
+function trackStageShortLabel(track, stage) {
+  if (track !== 'example' && track !== 'def') return stageLabel(stage) || (stage + '단계');
+  const labels = track === 'example'
+    ? ['1단계: 뜻 보고 단어 고르기', '2단계: 예문 ↔ 단어 짝짓기', '3단계: 스펠링 직접 입력']
+    : ['1단계: 뜻 보고 단어 고르기', '2단계: 영영풀이 ↔ 단어 짝짓기', '3단계: 스펠링 직접 입력'];
+  return labels[(stage || 1) - 1] || '';
+}
+
+function trackStageLabel(stage) {
+  return (quizTrack === 'def' ? '📖 영영풀이 훈련' : '📝 예문 훈련') + ' ' + trackStageShortLabel(quizTrack, stage);
+}
+
+function quizWordsForTrack(track) {
+  const base = collectQuizTargetWords();
+  if (track === 'example') return base.filter(function (w) { return !!getWordExample(w); });
+  if (track === 'def') return base.filter(function (w) { return !!getWordDef(w); });
+  return base;
+}
+
+function readQuizProgressStore() {
+  const raw = readRawData(QUIZ_PROGRESS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+  } catch (e) { return {}; }
+}
+
+function writeQuizProgressStore(store) {
+  writeRawData(QUIZ_PROGRESS_KEY, JSON.stringify(store || {}));
+}
+
+function progressEntryKey(folderKey, mode) { return String(folderKey) + '::' + String(mode); }
+
+function loadQuizProgress(folderKey, mode) {
+  const store = readQuizProgressStore();
+  return store[progressEntryKey(folderKey, mode)] || null;
+}
+
+function findQuizProgressForFolder(folderKey) {
+  const store = readQuizProgressStore();
+  let best = null;
+  Object.keys(store).forEach(function (key) {
+    const rec = store[key];
+    if (!rec || rec.folderKey !== folderKey) return;
+    if (!rec.totalCount || !rec.stage || rec.stage < 1 || rec.stage > 3) return;
+    if (!best || (rec.savedAt || 0) > (best.savedAt || 0)) best = rec;
+  });
+  return best;
+}
+
+function clearQuizProgressRecords(folderKey) {
+  const store = readQuizProgressStore();
+  let changed = false;
+  Object.keys(store).forEach(function (key) {
+    if (store[key] && store[key].folderKey === folderKey) { delete store[key]; changed = true; }
+  });
+  if (changed) writeQuizProgressStore(store);
+}
+
+function quizEnList(list) {
+  return (list || []).map(function (w) { return (w && w.en) || ''; }).filter(function (v) { return !!v; });
+}
+
+// 지금 풀고 있는 상태를 localStorage에 저장한다(단계·큐·오답·진행률).
+function saveQuizProgressNow() {
+  if (quizFinished || !currentFolderId || !activeQuizWords.length) return;
+  const isTrack = quizTrack !== 'basic';
+  const cur = isTrack ? trackQueue : currentQueue;
+  const nxt = isTrack ? trackNext : nextQueue;
+  const round = (isTrack && trackRound) ? trackRound.items : [];
+  const remaining = [];
+  [].concat(cur || [], nxt || [], round || []).forEach(function (w) {
+    if (w && w.en && remaining.indexOf(w.en) === -1) remaining.push(w.en);
+  });
+  const totalCount = activeQuizWords.length;
+  const mode = quizModeKey();
+  const record = {
+    v: 1,
+    folderKey: currentFolderId,
+    mode: mode,
+    track: quizTrack,
+    direction: quizDirection,
+    stage: currentStage,
+    folderType: getFolderTypeKey(currentFolderId),
+    items: quizEnList(activeQuizWords),
+    currentQueue: quizEnList(cur),
+    nextQueue: quizEnList(nxt),
+    wrongItems: quizEnList(nxt),
+    roundItems: quizEnList(round),
+    roundMatched: trackRound ? (trackRound.matched || []).slice() : [],
+    current: ((isTrack ? trackCurrent : currentWord) && (isTrack ? trackCurrent : currentWord).en) || '',
+    answeredCount: Math.max(0, totalCount - remaining.length),
+    totalCount: totalCount,
+    savedAt: Date.now()
+  };
+  const store = readQuizProgressStore();
+  store[progressEntryKey(currentFolderId, mode)] = record;
+  writeQuizProgressStore(store);
+}
+
+function openQuizResumeModal(rec) {
+  const el = document.getElementById('quiz-resume-text');
+  if (el) {
+    const done = Math.max(0, Math.min(rec.totalCount, rec.answeredCount || 0));
+    el.innerHTML = '이전에 풀던 기록이 있어요 <b>(' + done + '/' + rec.totalCount + ' 완료)</b>.<br>' +
+      trackLabelOf(rec.track) + ' · ' + trackStageShortLabel(rec.track, rec.stage) + '에서 멈췄어요.<br>이어서 풀까요?';
+  }
+  const m = document.getElementById('quiz-resume-modal');
+  if (m) m.style.display = 'flex';
+}
+
+window.closeQuizModeModal = function () { const m = document.getElementById('quiz-mode-modal'); if (m) m.style.display = 'none'; };
+window.closeQuizResumeModal = function () { const m = document.getElementById('quiz-resume-modal'); if (m) m.style.display = 'none'; };
+
+function openQuizModeModal() {
+  const words = collectQuizTargetWords();
+  const exCount = words.filter(function (w) { return !!getWordExample(w); }).length;
+  const defCount = words.filter(function (w) { return !!getWordDef(w); }).length;
+  const list = document.getElementById('quiz-mode-list');
+  if (!list) return;
+  list.innerHTML = '';
+
+  const make = function (track, title, desc, enabled) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-mode-btn';
+    btn.disabled = !enabled;
+    btn.innerHTML = '<b>' + escapeHTML(title) + '</b><span>' + escapeHTML(desc) + '</span>';
+    btn.addEventListener('click', function () { if (enabled) window.chooseQuizTrack(track); });
+    list.appendChild(btn);
+  };
+
+  make('basic', '기본 뜻 훈련', words.length + '개 단어 · 단어 ↔ 뜻 · 4지선다 → 힌트 → 주관식', words.length > 0);
+  make('example', '📝 예문 훈련', exCount > 0
+    ? '예문 있는 단어 ' + exCount + '개 · 빈칸 예문으로 4지선다 → 짝짓기 → 스펠링'
+    : '예문을 넣은 단어가 없어요. 단어를 수정해 예문을 넣어 주세요.', exCount > 0);
+  make('def', '📖 영영풀이 훈련', defCount > 0
+    ? '영영풀이 있는 단어 ' + defCount + '개 · 4지선다 → 짝짓기 → 스펠링'
+    : '영영풀이를 넣은 단어가 없어요. 단어를 수정해 영영풀이를 넣어 주세요.', defCount > 0);
+
+  const m = document.getElementById('quiz-mode-modal');
+  if (m) m.style.display = 'flex';
+}
+
 window.startTraining = function () {
   if (!currentFolderId) return;
-  const targetWords = collectQuizTargetWords();
-  if (targetWords.length < 4) {
-    const filteredFav = currentFolderId === '⭐ 즐겨찾기' && favFolderFilter !== '전체';
-    return alert(filteredFav
-      ? '"' + favFolderFilter.split('/').pop() + '" 폴더 즐겨찾기가 ' + targetWords.length + '개예요.\n객관식 보기를 만들려면 4개 이상 필요해요. [전체] 칩을 누르거나 단어를 더 즐겨찾기해 주세요.'
-      : '객관식 보기를 만들려면 최소 4개 이상의 단어가 필요합니다.\n단어를 더 추가한 뒤 다시 시작해 주세요!');
-  }
-  pendingQuizWords = targetWords;
+  if (currentFolderId === '🗑️ 휴지통') return alert('휴지통에서는 훈련할 수 없어요. 단어를 복구한 뒤 시작해 주세요.');
+  const words = collectQuizTargetWords();
+  if (!words.length) return alert('훈련할 단어가 없어요. 먼저 단어를 추가해 주세요!');
   pendingQuizLang = folderLang(currentFolderId);
-  applyDirectionLabels();
-  if (ui.directionModal) ui.directionModal.style.display = 'flex';
+  const saved = findQuizProgressForFolder(currentFolderId);
+  if (saved) {
+    pendingResumeRecord = saved;
+    openQuizResumeModal(saved);
+    return;
+  }
+  openQuizModeModal();
+};
+
+window.startQuizFresh = function () {
+  pendingResumeRecord = null;
+  window.closeQuizResumeModal();
+  if (currentFolderId) clearQuizProgressRecords(currentFolderId);
+  openQuizModeModal();
+};
+
+window.resumeQuizProgress = function () {
+  const rec = pendingResumeRecord;
+  pendingResumeRecord = null;
+  window.closeQuizResumeModal();
+  if (!rec || rec.folderKey !== currentFolderId) return openQuizModeModal();
+
+  const pool = currentFolderId === '⭐ 즐겨찾기' ? favoriteTargetWords() : (foldersData[currentFolderId] || []);
+  const byEn = function (en) { return pool.find(function (w) { return w && w.en === en; }) || null; };
+  const items = (rec.items || []).map(byEn).filter(Boolean);
+  if (!items.length) { clearQuizProgressRecords(currentFolderId); return openQuizModeModal(); }
+
+  quizTrack = rec.track === 'example' ? 'example' : (rec.track === 'def' ? 'def' : 'basic');
+  quizDirection = rec.direction === 'en' ? 'en' : 'ko';
+  quizLang = folderLang(currentFolderId);
+  activeQuizWords = items;
+  quizHistory = [];
+  quizForward = [];
+  quizReview = null;
+  quizFinished = false;
+  isAnimating = false;
+  quizHintOpen = false;
+  currentStage = Math.min(3, Math.max(1, rec.stage || 1));
+  ui.manageView.style.display = 'none';
+  ui.quizView.style.display = 'flex';
+  closeQuizTip();
+  startQuizTimer();
+
+  if (quizTrack === 'basic') {
+    if (ui.stageInfo) ui.stageInfo.innerText = stageLabel(currentStage);
+    currentQueue = (rec.currentQueue || []).map(byEn).filter(Boolean);
+    nextQueue = (rec.nextQueue || []).map(byEn).filter(Boolean);
+    trackQueue = []; trackNext = []; trackRound = null; trackCurrent = null;
+    updateReviewUI();
+    updatePrevButton();
+    if (!currentQueue.length && !nextQueue.length) { initGame(currentStage); return; }
+    loadNextWord();
+    return;
+  }
+
+  trackQueue = (rec.currentQueue || []).map(byEn).filter(Boolean);
+  trackNext = (rec.nextQueue || []).map(byEn).filter(Boolean);
+  trackRound = null;
+  trackCurrent = rec.current ? byEn(rec.current) : null;
+  if (ui.stageInfo) ui.stageInfo.innerText = trackStageLabel(currentStage);
+  if (currentStage === 2 && rec.roundItems && rec.roundItems.length) {
+    const roundItems = rec.roundItems.map(byEn).filter(Boolean);
+    if (roundItems.length) {
+      beginMatchRound(roundItems, (rec.roundMatched || []).filter(function (en) {
+        return roundItems.some(function (w) { return w.en === en; });
+      }));
+      return;
+    }
+  }
+  if (currentStage !== 1 && trackCurrent) { renderTrackCard(); return; }
+  nextTrackQuestion();
+};
+
+window.chooseQuizTrack = function (track) {
+  const words = collectQuizTargetWords();
+  if (track === 'basic') {
+    if (words.length < 4) {
+      const filteredFav = currentFolderId === '⭐ 즐겨찾기' && favFolderFilter !== '전체';
+      return alert(filteredFav
+        ? '"' + favFolderFilter.split('/').pop() + '" 폴더 즐겨찾기가 ' + words.length + '개예요.\n객관식 보기를 만들려면 4개 이상 필요해요. [전체] 칩을 누르거나 단어를 더 즐겨찾기해 주세요.'
+        : '객관식 보기를 만들려면 최소 4개 이상의 단어가 필요합니다.\n단어를 더 추가한 뒤 다시 시작해 주세요!');
+    }
+    quizTrack = 'basic';
+    pendingQuizWords = words;
+    pendingQuizLang = folderLang(currentFolderId);
+    window.closeQuizModeModal();
+    applyDirectionLabels();
+    if (ui.directionModal) ui.directionModal.style.display = 'flex';
+    return;
+  }
+
+  const items = quizWordsForTrack(track);
+  if (!items.length) {
+    return alert(track === 'def'
+      ? '영영풀이를 넣은 단어가 없어 이 훈련을 시작할 수 없어요.\n단어 상세 → ✏️ 수정에서 영영풀이를 넣어 주세요.'
+      : '예문을 넣은 단어가 없어 이 훈련을 시작할 수 없어요.\n단어 상세 → ✏️ 수정에서 예문을 넣어 주세요.');
+  }
+  quizTrack = track === 'def' ? 'def' : 'example';
+  pendingQuizWords = items;
+  pendingQuizLang = folderLang(currentFolderId);
+  window.closeQuizModeModal();
+  if (isTrainingGuideHidden()) beginTrackSession(quizTrack);
+  else showTrainingGuide(function () { beginTrackSession(quizTrack); });
 };
 
 window.closeDirectionModal = function () {
@@ -5724,6 +6370,7 @@ window.closeDirectionModal = function () {
 window.chooseTrainingDirection = function (dir) {
   if (!pendingQuizWords) return;
   quizDirection = dir === 'en' ? 'en' : 'ko';
+  quizTrack = 'basic';
   window.closeDirectionModal();
   if (isTrainingGuideHidden()) {
     beginQuizSession();
@@ -5734,11 +6381,16 @@ window.chooseTrainingDirection = function (dir) {
 
 function beginQuizSession() {
   if (!pendingQuizWords || pendingQuizWords.length === 0) return;
+  quizTrack = 'basic';
   quizLang = pendingQuizLang;
   activeQuizWords = pendingQuizWords.slice();
   quizHistory = [];
   quizForward = [];
   quizReview = null;
+  quizFinished = false;
+  isAnimating = false;
+  quizHintOpen = false;
+  trackQueue = []; trackNext = []; trackRound = null; trackCurrent = null;
   ui.manageView.style.display = 'none';
   ui.quizView.style.display = 'flex';
   closeQuizTip();
@@ -5746,27 +6398,65 @@ function beginQuizSession() {
   initGame(1);
 }
 
+function beginTrackSession(track) {
+  if (!pendingQuizWords || pendingQuizWords.length === 0) return;
+  quizTrack = track === 'def' ? 'def' : 'example';
+  quizLang = pendingQuizLang || folderLang(currentFolderId);
+  activeQuizWords = pendingQuizWords.slice();
+  quizHistory = [];
+  quizForward = [];
+  quizReview = null;
+  quizFinished = false;
+  isAnimating = false;
+  quizHintOpen = false;
+  trackRound = null;
+  trackCurrent = null;
+  ui.manageView.style.display = 'none';
+  ui.quizView.style.display = 'flex';
+  closeQuizTip();
+  startQuizTimer();
+  initTrackGame(1);
+}
+
 window.goHome = function (e) {
   if (e) e.preventDefault();
   if (!confirm("진행 중인 퀴즈가 종료됩니다. 돌아가시겠습니까?")) return;
+  saveQuizProgressNow();
   stopQuizTimer();
   ui.quizView.style.display = 'none';
   ui.manageView.style.display = 'flex';
+  resetQuizRuntime();
+};
+
+function resetQuizRuntime() {
   currentQueue = [];
   nextQueue = [];
+  trackQueue = [];
+  trackNext = [];
+  trackRound = null;
+  trackCurrent = null;
+  currentWord = null;
   isAnimating = false;
   quizReview = null;
   quizHistory = [];
   quizForward = [];
   pendingQuizWords = null;
+  quizHintOpen = false;
+  if (ui.feedbackOverlay) {
+    ui.feedbackOverlay.style.display = 'none';
+    ui.feedbackOverlay.style.pointerEvents = 'none';
+  }
   closeQuizTip();
-};
+}
 
+// ── 기본(뜻) 트랙 ──
 function initGame(stage) {
   currentStage = stage;
   quizHistory = [];
   quizForward = [];
   quizReview = null;
+  trackRound = null;
+  trackCurrent = null;
   if (ui.stageInfo) ui.stageInfo.innerText = stageLabel(stage);
   updateReviewUI();
   updatePrevButton();
@@ -5785,25 +6475,391 @@ function loadNextWord() {
       if (currentStage < 3) {
         showStageMessage((currentStage + 1) + '단계 시작!', function () { initGame(currentStage + 1); });
       } else {
-        const total = quizElapsedSeconds();
-        stopQuizTimer();
-        const minutes = Math.floor(total / 60);
-        const seconds = total % 60;
-        const totalText = minutes > 0 ? (minutes + '분 ' + seconds + '초') : (seconds + '초');
-        showStageMessage("모든 단계를 클리어했습니다! 🎉\n⏱️ 총 " + totalText, function () {
-          ui.quizView.style.display = 'none';
-          ui.manageView.style.display = 'flex';
-          quizReview = null;
-          quizHistory = [];
-          quizForward = [];
-          pendingQuizWords = null;
-        }, 3500);
+        finishQuizSession();
       }
       return;
     }
   }
   currentWord = currentQueue.pop();
   renderCard();
+  saveQuizProgressNow();
+}
+
+// ── 예문 · 영영풀이 트랙 ──
+function shuffleList(list) {
+  const a = (list || []).slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+// 보기 오답을 채울 단어: 같은 폴더를 먼저, 모자라면 내 전체 단어에서.
+function quizDistractorPool(excludeEns) {
+  const pool = [];
+  const seen = {};
+  const push = function (w) {
+    if (!w || !w.en) return;
+    if (excludeEns && excludeEns.indexOf(w.en) !== -1) return;
+    if (seen[w.en]) return;
+    seen[w.en] = 1;
+    pool.push(w);
+  };
+  if (currentFolderId && currentFolderId !== '🗑️ 휴지통') (foldersData[currentFolderId] || []).forEach(push);
+  Object.keys(foldersData).forEach(function (f) {
+    if (f === '🗑️ 휴지통') return;
+    (foldersData[f] || []).forEach(push);
+  });
+  return pool;
+}
+
+function buildTrackOptions(word) {
+  const wrong = shuffleList(quizDistractorPool([word.en])).slice(0, 3);
+  return shuffleList([word].concat(wrong));
+}
+
+function initTrackGame(stage) {
+  currentStage = Math.max(1, Math.min(3, stage));
+  quizFinished = false;
+  isAnimating = false;
+  quizHistory = [];
+  quizForward = [];
+  quizReview = null;
+  if (ui.stageInfo) ui.stageInfo.innerText = trackStageLabel(currentStage);
+  updateReviewUI();
+  updatePrevButton();
+  trackQueue = shuffleList(activeQuizWords);
+  trackNext = [];
+  trackRound = null;
+  trackCurrent = null;
+  saveQuizProgressNow();
+  nextTrackQuestion();
+}
+
+function nextTrackQuestion() {
+  if (quizFinished) return;
+  if (currentStage === 2) { nextMatchRound(); return; }
+  if (!trackQueue.length) {
+    if (trackNext.length) { trackQueue = shuffleList(trackNext); trackNext = []; }
+    else { advanceTrackStage(); return; }
+  }
+  trackCurrent = trackQueue.pop();
+  renderTrackCard();
+  saveQuizProgressNow();
+}
+
+function advanceTrackStage() {
+  trackRound = null;
+  trackCurrent = null;
+  if (currentStage < 3) {
+    const nextStage = currentStage + 1;
+    showStageMessage(trackStageLabel(nextStage) + ' 시작!', function () { initTrackGame(nextStage); });
+    return;
+  }
+  finishQuizSession();
+}
+
+function finishQuizSession() {
+  if (quizFinished) return;
+  if (!ui.quizView || ui.quizView.style.display === 'none') return;
+  quizFinished = true;
+  const total = quizElapsedSeconds();
+  stopQuizTimer();
+  clearQuizProgressRecords(currentFolderId);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  const totalText = minutes > 0 ? (minutes + '분 ' + seconds + '초') : (seconds + '초');
+  showStageMessage("모든 단계를 클리어했습니다! 🎉\n⏱️ 총 " + totalText, function () {
+    ui.quizView.style.display = 'none';
+    ui.manageView.style.display = 'flex';
+    resetQuizRuntime();
+  }, 3500);
+}
+
+function nextMatchRound() {
+  if (quizFinished) return;
+  if (trackQueue.length < 4 && trackNext.length) {
+    trackQueue = trackQueue.concat(shuffleList(trackNext));
+    trackNext = [];
+  }
+  if (!trackQueue.length) {
+    if (trackNext.length) { trackQueue = shuffleList(trackNext); trackNext = []; }
+    else { advanceTrackStage(); return; }
+  }
+  const roundItems = trackQueue.splice(0, 4);
+  if (roundItems.length === 1) {
+    // 마지막 한 개는 짝을 만들 수 없으니 4지선다로 마무리한다.
+    trackCurrent = roundItems[0];
+    renderTrackCard();
+    saveQuizProgressNow();
+    return;
+  }
+  beginMatchRound(roundItems, []);
+}
+
+function beginMatchRound(items, matched) {
+  trackCurrent = null;
+  trackRound = {
+    items: items.slice(),
+    matched: (matched || []).slice(),
+    left: shuffleList(items),
+    right: shuffleList(items),
+    picked: null,
+    wrongPair: null
+  };
+  paintMatchRound();
+  saveQuizProgressNow();
+}
+
+function paintMatchRound() {
+  if (!trackRound) return;
+  const cont = document.getElementById('match-container');
+  const exBox = document.getElementById('quiz-example-box');
+  if (!cont) return;
+  if (exBox) exBox.style.display = 'none';
+  if (ui.optionsContainer) { ui.optionsContainer.style.display = 'none'; ui.optionsContainer.innerHTML = ''; }
+  if (ui.inputContainer) ui.inputContainer.style.display = 'none';
+  if (ui.hintText) ui.hintText.style.display = 'none';
+  if (ui.engWord) { ui.engWord.style.display = 'none'; ui.engWord.innerText = ''; }
+  if (ui.quizCard) ui.quizCard.classList.add('track-mode');
+  if (ui.quizTtsBtn) ui.quizTtsBtn.style.display = 'none';
+  if (ui.quizPosContainer) ui.quizPosContainer.innerHTML = '';
+  if (ui.quizSubHint) ui.quizSubHint.innerText = '왼쪽 카드를 누른 뒤 오른쪽에서 짝이 맞는 영단어를 골라 주세요';
+
+  const isDef = quizTrack === 'def';
+  cont.style.display = 'flex';
+  cont.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'match-row';
+
+  const leftCol = document.createElement('div');
+  leftCol.className = 'match-col';
+  const leftTitle = document.createElement('div');
+  leftTitle.className = 'match-col-title';
+  leftTitle.innerText = isDef ? '📖 영영풀이' : '📝 빈칸 예문';
+  leftCol.appendChild(leftTitle);
+
+  const rightCol = document.createElement('div');
+  rightCol.className = 'match-col';
+  const rightTitle = document.createElement('div');
+  rightTitle.className = 'match-col-title';
+  rightTitle.innerText = '🔤 영단어';
+  rightCol.appendChild(rightTitle);
+
+  const picked = trackRound.picked;
+  const wrong = trackRound.wrongPair;
+
+  trackRound.left.forEach(function (w) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const matched = trackRound.matched.indexOf(w.en) !== -1;
+    const isPicked = picked && picked.side === 'left' && picked.en === w.en;
+    const isWrong = wrong && ((wrong.side === 'left' && wrong.en === w.en) || (wrong.side === 'right' && wrong.other === w.en));
+    btn.className = 'match-card' + (matched ? ' matched' : '') + (isPicked ? ' picked' : '') + (isWrong ? ' wrong' : '');
+    btn.disabled = matched;
+    const prompt = isDef ? getWordDef(w) : getWordExample(w);
+    const cardHTML = isDef ? escapeHTML(prompt) : blankWordHTML(prompt, w.en);
+    btn.innerHTML = /____/.test(cardHTML) ? cardHTML : (cardHTML ? cardHTML + ' <span class="blank">( ____ )</span>' : cardHTML);
+    btn.addEventListener('click', function () { pickMatchCard('left', w.en); });
+    leftCol.appendChild(btn);
+  });
+
+  trackRound.right.forEach(function (w) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const matched = trackRound.matched.indexOf(w.en) !== -1;
+    const isPicked = picked && picked.side === 'right' && picked.en === w.en;
+    const isWrong = wrong && ((wrong.side === 'right' && wrong.en === w.en) || (wrong.side === 'left' && wrong.other === w.en));
+    btn.className = 'match-card' + (matched ? ' matched' : '') + (isPicked ? ' picked' : '') + (isWrong ? ' wrong' : '');
+    btn.disabled = matched;
+    btn.innerHTML = '<span class="m-word">' + escapeHTML(w.en) + '</span>';
+    btn.addEventListener('click', function () { pickMatchCard('right', w.en); });
+    rightCol.appendChild(btn);
+  });
+
+  row.appendChild(leftCol);
+  row.appendChild(rightCol);
+  cont.appendChild(row);
+
+  const status = document.createElement('div');
+  status.className = 'match-status';
+  status.id = 'match-status';
+  if (wrong) status.innerText = '짝이 아니에요. 다시 골라 볼까요?';
+  else if (picked) status.innerText = '이제 짝이 맞는 카드를 눌러 주세요. (' + trackRound.matched.length + '/' + trackRound.items.length + ')';
+  else status.innerText = '왼쪽 카드를 누른 뒤 오른쪽에서 짝을 골라 주세요. (' + trackRound.matched.length + '/' + trackRound.items.length + ')';
+  cont.appendChild(status);
+}
+
+function pickMatchCard(side, en) {
+  if (!trackRound || isAnimating) return;
+  if (trackRound.matched.indexOf(en) !== -1) return;
+  const picked = trackRound.picked;
+  if (!picked || picked.side === side) {
+    trackRound.picked = { side: side, en: en };
+    paintMatchRound();
+    return;
+  }
+  if (picked.en === en) {
+    trackRound.matched.push(en);
+    trackRound.picked = null;
+    paintMatchRound();
+    if (trackRound.matched.length >= trackRound.items.length) {
+      const status = document.getElementById('match-status');
+      if (status) status.innerText = '🎉 ' + trackRound.items.length + '쌍을 모두 맞혔어요!';
+      isAnimating = true;
+      setTimeout(function () {
+        isAnimating = false;
+        if (!trackRound) return;
+        const done = trackRound.items.every(function (w) { return trackRound.matched.indexOf(w.en) !== -1; });
+        if (!done) return;
+        trackRound = null;
+        nextMatchRound();
+      }, 650);
+    }
+    return;
+  }
+  // 틀린 짝: 잠깐 빨갛게 보여 주고, 그 단어는 뒤에서 한 번 더 묻는다.
+  const leftEn = picked.side === 'left' ? picked.en : en;
+  const target = trackRound.items.find(function (w) { return w.en === leftEn; });
+  trackRound.wrongPair = { side: picked.side, en: picked.en, other: en };
+  paintMatchRound();
+  isAnimating = true;
+  setTimeout(function () {
+    isAnimating = false;
+    if (!trackRound) return;
+    trackRound.wrongPair = null;
+    trackRound.picked = null;
+    if (target && !trackNext.some(function (w) { return w.en === target.en; })) trackNext.push(target);
+    paintMatchRound();
+    saveQuizProgressNow();
+  }, 800);
+}
+
+window.toggleQuizMeaningHint = function (event) {
+  if (event) { event.preventDefault(); event.stopPropagation(); }
+  quizHintOpen = !quizHintOpen;
+  const btn = document.getElementById('quiz-hint-toggle');
+  const box = document.getElementById('quiz-hint-box');
+  if (btn) {
+    btn.classList.toggle('open', quizHintOpen);
+    btn.setAttribute('aria-expanded', quizHintOpen ? 'true' : 'false');
+    btn.innerText = quizHintOpen ? '💡 뜻 힌트 닫기' : '💡 뜻 힌트';
+  }
+  if (box) {
+    box.style.display = quizHintOpen ? 'block' : 'none';
+    box.innerText = quizHintOpen && trackCurrent ? trackCurrent.ko : '';
+  }
+};
+
+function renderTrackCard() {
+  const w = trackCurrent;
+  if (!w || !ui.engWord) return;
+  isAnimating = false;
+  closeQuizTip();
+  updateReviewUI();
+  currentWord = w;
+  quizHintOpen = false;
+  if (ui.stageInfo) ui.stageInfo.innerText = trackStageLabel(currentStage);
+
+  const isDef = quizTrack === 'def';
+  const exBox = document.getElementById('quiz-example-box');
+  const exEn = document.getElementById('quiz-example-en');
+  const exKo = document.getElementById('quiz-example-ko');
+  const defEl = document.getElementById('quiz-def');
+  const hintBtn = document.getElementById('quiz-hint-toggle');
+  const hintBox = document.getElementById('quiz-hint-box');
+  const matchBox = document.getElementById('match-container');
+
+  if (matchBox) { matchBox.style.display = 'none'; matchBox.innerHTML = ''; }
+  if (exBox) exBox.style.display = 'flex';
+  if (ui.quizCard) ui.quizCard.classList.add('track-mode');
+  // 예문에 목표 단어가 글자 그대로 없으면 빈칸 표시를 뒤에 붙여 준다.
+  const withBlank = function (html) {
+    return /____/.test(html) ? html : (html ? html + ' <span class="blank">( ____ )</span>' : html);
+  };
+  if (exEn) {
+    exEn.style.display = isDef ? 'none' : 'block';
+    exEn.innerHTML = isDef ? '' : withBlank(blankWordHTML(getWordExample(w), w.en));
+  }
+  if (defEl) {
+    defEl.style.display = isDef ? 'block' : 'none';
+    defEl.innerHTML = isDef ? withBlank(blankWordHTML(getWordDef(w), w.en)) : '';
+  }
+  const koText = getWordExampleKo(w);
+  if (exKo) {
+    const showKo = currentStage === 1 && !isDef && !!koText;
+    exKo.style.display = showKo ? 'block' : 'none';
+    exKo.innerHTML = showKo ? blankKoreanInText(koText, w.ko, true) : '';
+  }
+  if (hintBtn) {
+    hintBtn.style.display = currentStage === 3 ? 'none' : 'inline-flex';
+    hintBtn.classList.remove('open');
+    hintBtn.setAttribute('aria-expanded', 'false');
+    hintBtn.innerText = '💡 뜻 힌트';
+  }
+  if (hintBox) { hintBox.style.display = 'none'; hintBox.innerText = ''; }
+
+  // 큰 제목 자리(h1)는 예문으로 대신하므로 숨긴다.
+  ui.engWord.style.display = 'none';
+  ui.engWord.innerText = '';
+  if (ui.quizTtsBtn) ui.quizTtsBtn.style.display = 'none';
+  if (ui.quizPosContainer) ui.quizPosContainer.innerHTML = '';
+
+  if (ui.quizSubHint) {
+    if (currentStage === 1) ui.quizSubHint.innerText = isDef ? '영영풀이에 맞는 단어를 고르세요' : '빈칸에 들어갈 단어를 고르세요';
+    else if (currentStage === 2) ui.quizSubHint.innerText = '짝이 맞는 단어와 이어 주세요';
+    else ui.quizSubHint.innerText = '뜻을 보지 않고 영단어 스펠링을 직접 입력하세요';
+  }
+
+  updateQuizStarIcon();
+  updatePrevButton();
+
+  if (currentStage === 3) {
+    if (ui.optionsContainer) { ui.optionsContainer.style.display = 'none'; ui.optionsContainer.innerHTML = ''; }
+    if (ui.inputContainer) ui.inputContainer.style.display = 'flex';
+    if (ui.hintText) ui.hintText.style.display = 'none';
+    if (ui.korInput) {
+      ui.korInput.value = '';
+      ui.korInput.placeholder = '영단어 스펠링 입력 (대소문자 무관)';
+      ui.korInput.focus();
+    }
+    saveQuizProgressNow();
+    return;
+  }
+
+  if (ui.inputContainer) ui.inputContainer.style.display = 'none';
+  if (ui.hintText) ui.hintText.style.display = 'none';
+  if (!ui.optionsContainer) return;
+  ui.optionsContainer.style.display = 'flex';
+  ui.optionsContainer.innerHTML = '';
+  buildTrackOptions(w).forEach(function (o) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option-btn';
+    btn.innerText = o.en;
+    btn.addEventListener('click', function () {
+      if (isAnimating) return;
+      checkTrackAnswer(o.en === w.en);
+    });
+    ui.optionsContainer.appendChild(btn);
+  });
+  saveQuizProgressNow();
+}
+
+function checkTrackAnswer(isCorrect) {
+  if (isAnimating) return;
+  isAnimating = true;
+  if (!isCorrect && trackCurrent && !trackNext.some(function (w) { return w.en === trackCurrent.en; })) {
+    trackNext.push(trackCurrent);
+  }
+  showOXFeedback(isCorrect, {
+    isCorrect: isCorrect,
+    otherMeanings: [],
+    wrongTypedWords: [],
+    allMeanings: trackCurrent ? [trackCurrent.en] : [],
+    hasPartialMatch: isCorrect
+  });
 }
 
 // ── 직전 문제로 돌아가기 ──
@@ -5857,6 +6913,13 @@ function renderReviewCard() {
   currentWord = word;
   isAnimating = false;
 
+  if (ui.engWord) ui.engWord.style.display = '';
+  if (ui.quizCard) ui.quizCard.classList.remove('track-mode');
+  const exBox = document.getElementById('quiz-example-box');
+  if (exBox) exBox.style.display = 'none';
+  const matchBox = document.getElementById('match-container');
+  if (matchBox) { matchBox.style.display = 'none'; matchBox.innerHTML = ''; }
+
   if (ui.stageInfo) ui.stageInfo.innerText = '🔎 이전 문제 복습';
   if (ui.engWord) {
     ui.engWord.classList.toggle('prompt-ko', reverse);
@@ -5887,6 +6950,14 @@ function renderCard() {
   isAnimating = false;
   closeQuizTip();
   updateReviewUI();
+
+  // 예문/영영풀이 트랙에서 넘어온 화면 상태를 원래대로 돌려 놓는다.
+  ui.engWord.style.display = '';
+  if (ui.quizCard) ui.quizCard.classList.remove('track-mode');
+  const exBox = document.getElementById('quiz-example-box');
+  if (exBox) exBox.style.display = 'none';
+  const matchBox = document.getElementById('match-container');
+  if (matchBox) { matchBox.style.display = 'none'; matchBox.innerHTML = ''; }
 
   const reverse = quizDirection === 'en';
   const memo = getFolderType(currentFolderId) === 'general';
@@ -6010,7 +7081,7 @@ function showOXFeedback(isCorrect, matchData) {
     if (ui.quizCard) ui.quizCard.classList.remove('shake');
     if (textEl) textEl.style.opacity = '0';
     if (hintEl) hintEl.style.opacity = '0';
-    loadNextWord();
+    afterQuizAnswer();
   };
 
   let shouldPause = false;
@@ -6023,7 +7094,10 @@ function showOXFeedback(isCorrect, matchData) {
     }
   } else {
     shouldPause = true;
-    if (quizDirection === 'en' && currentWord) {
+    if (quizTrack !== 'basic' && currentWord) {
+      feedbackHTML = '💡 정답: <span style="color:#7dd3fc;">' + escapeHTML(currentWord.en) + '</span>' +
+        (currentWord.ko ? '<div style="font-size:0.88rem; opacity:0.75; margin-top:8px;">' + escapeHTML(currentWord.ko) + '</div>' : '');
+    } else if (quizDirection === 'en' && currentWord) {
       feedbackHTML = '💡 정답: <span style="color:#7dd3fc;">' + escapeHTML(currentWord.en) + '</span>' +
         (currentWord.ko ? '<div style="font-size:0.88rem; opacity:0.75; margin-top:8px;">' + escapeHTML(currentWord.ko) + '</div>' : '');
     } else if (matchData) {
@@ -6064,6 +7138,14 @@ function showOXFeedback(isCorrect, matchData) {
   }
 }
 
+function afterQuizAnswer() {
+  // 퀴즈 화면을 닫았는데(중단하기) 늦게 도착한 피드백 타이머가 다음 문제로 넘기는 것을 막는다.
+  if (quizFinished) return;
+  if (!ui.quizView || ui.quizView.style.display === 'none') return;
+  if (quizTrack === 'basic') { loadNextWord(); return; }
+  nextTrackQuestion();
+}
+
 function checkAnswer(isCorrect, matchData) {
   if (isAnimating || quizReview) return;
   isAnimating = true;
@@ -6074,12 +7156,19 @@ function checkAnswer(isCorrect, matchData) {
   }
   if (!isCorrect && currentWord) nextQueue.push(currentWord);
   showOXFeedback(isCorrect, matchData);
+  saveQuizProgressNow();
 }
 
 window.submitInputAnswer = function () {
   if (!ui.korInput || !currentWord || quizReview) return;
   const answer = ui.korInput.value.trim();
   if (!answer) return;
+
+  if (quizTrack !== 'basic') {
+    if (!trackCurrent) return;
+    checkTrackAnswer(checkWordAnswer(answer, trackCurrent.en));
+    return;
+  }
 
   if (quizDirection === 'en') {
     const ok = checkWordAnswer(answer, currentWord.en);
@@ -6435,7 +7524,54 @@ async function cloudSyncFolders(sb, userId, snap) {
   }
 }
 
+// ── 예문·직독직해·영영풀이 컬럼 (나중에 추가된 선택 칸) ──
+//  Supabase words 테이블에 컬럼이 아직 없으면(42703 / schema cache) 기본 칸만으로
+//  조용히 저장·조회해 앱이 멈추지 않도록 한다.
+cloud.extraColumns = null;   // null = 아직 모름, true/false = 확임됨
+let extrasNoticeShown = false;
+
+function isMissingColumnError(err) {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || err.details || err.hint || '');
+  return code === '42703' || code === 'PGRST204'
+    || /column .* does not exist/i.test(msg)
+    || /Could not find the '.+' column/i.test(msg)
+    || /schema cache/i.test(msg);
+}
+
+function notifyExtrasUnavailable() {
+  if (extrasNoticeShown) return;
+  extrasNoticeShown = true;
+  if (typeof showToast === 'function') {
+    showToast('ℹ️ 예문·영영풀이 칸이 DB에 아직 없어 이 기기에만 저장돼요. Supabase에 컬럼을 추가하면 서버에도 함께 저장됩니다.');
+  }
+  setCloudStatus('idle', '☁️ DB 연결됨 · 예문 칸은 기기 저장');
+}
+
+function wordExtraFields(w) {
+  return {
+    example_sentence: getWordExample(w),
+    example_ko: getWordExampleKo(w),
+    eng_def: getWordDef(w)
+  };
+}
+
 async function cloudSyncWords(sb, userId, snap) {
+  try {
+    await cloudSyncWordsCore(sb, userId, snap);
+  } catch (err) {
+    if (cloud.extraColumns !== false && isMissingColumnError(err)) {
+      cloud.extraColumns = false;
+      notifyExtrasUnavailable();
+      await cloudSyncWordsCore(sb, userId, snap);
+      return;
+    }
+    throw err;
+  }
+}
+
+async function cloudSyncWordsCore(sb, userId, snap) {
   const inserts = [];
   const groups = new Map();
   const keep = new Set();
@@ -6457,6 +7593,8 @@ async function cloudSyncWords(sb, userId, snap) {
       is_favorite: !!w.isFavorite,
       is_trashed: !!item.isTrashed
     };
+    // 예문 칸을 쓸 수 있을 때만 함께 보낸다(컬럼이 없으면 기본 칸만).
+    if (cloud.extraColumns !== false) Object.assign(fields, wordExtraFields(w));
     keep.add(w._id);
 
     const saved = cloud.wordRows.get(w._id);
@@ -6532,14 +7670,16 @@ function cloudRebuildMaps(snap) {
     const path = cloudResolveWordPath(item.path, snap);
     const row = path ? folderRows.get(path) : null;
     if (!row || !row.id) return;
-    wordRows.set(w._id, {
+    const rec = {
       folder_id: row.id,
       en: String(w.en == null ? '' : w.en),
       ko: String(w.ko == null ? '' : w.ko),
       pos: Array.isArray(w.pos) ? w.pos.map(String) : [],
       is_favorite: !!w.isFavorite,
       is_trashed: !!item.isTrashed
-    });
+    };
+    if (cloud.extraColumns !== false) Object.assign(rec, wordExtraFields(w));
+    wordRows.set(w._id, rec);
   });
 
   cloud.folderRows = folderRows;
@@ -6660,6 +7800,9 @@ async function cloudLoadAll() {
   });
 
   const wordRows = new Map();
+  const firstWordRow = (wordsRes.data || [])[0];
+  // words 테이블에 예문 컬럼이 있는지 실제 행을 보고 판단한다.
+  if (firstWordRow) cloud.extraColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'example_sentence');
   (wordsRes.data || []).slice().sort(byCreatedAt).forEach(function (row) {
     const path = pathById.get(row.folder_id) || '';
     const pos = Array.isArray(row.pos) ? row.pos.map(String) : (row.pos ? [String(row.pos)] : []);
@@ -6670,14 +7813,24 @@ async function cloudLoadAll() {
       pos: pos,
       isFavorite: !!row.is_favorite
     };
-    wordRows.set(row.id, {
+    if (cloud.extraColumns) {
+      const ex = row.example_sentence == null ? '' : String(row.example_sentence).trim();
+      const exKo = row.example_ko == null ? '' : String(row.example_ko).trim();
+      const def = row.eng_def == null ? '' : String(row.eng_def).trim();
+      if (ex) w.example_sentence = ex;
+      if (exKo) w.example_ko = exKo;
+      if (def) w.eng_def = def;
+    }
+    const rec = {
       folder_id: row.folder_id,
       en: w.en,
       ko: w.ko,
       pos: pos,
       is_favorite: !!w.isFavorite,
       is_trashed: !!row.is_trashed
-    });
+    };
+    if (cloud.extraColumns !== false) Object.assign(rec, wordExtraFields(w));
+    wordRows.set(row.id, rec);
 
     if (!row.is_trashed && path && data[path]) {
       data[path].push(w);
@@ -6705,6 +7858,33 @@ async function cloudLoadAll() {
   }
 
   // 5) 앱 상태에 반영 + 이 기기 캐시 저장
+  //    DB에 예문 칸이 아직 없으면, 이 기기에 적어 둔 예문을 같은 단어에 이어 붙인다.
+  if (!cloud.extraColumns) {
+    const localExtras = new Map();
+    Object.keys(foldersData || {}).forEach(function (f) {
+      (foldersData[f] || []).forEach(function (w) {
+        if (w && w.en && hasWordExtras(w)) {
+          localExtras.set(w.en, {
+            example_sentence: getWordExample(w),
+            example_ko: getWordExampleKo(w),
+            eng_def: getWordDef(w)
+          });
+        }
+      });
+    });
+    if (localExtras.size) {
+      Object.keys(data).forEach(function (f) {
+        (data[f] || []).forEach(function (w) {
+          const extra = localExtras.get(w.en);
+          if (!extra) return;
+          if (extra.example_sentence) w.example_sentence = extra.example_sentence;
+          if (extra.example_ko) w.example_ko = extra.example_ko;
+          if (extra.eng_def) w.eng_def = extra.eng_def;
+        });
+      });
+    }
+  }
+
   foldersData = data;
   folderMeta = { types: metaTypes };
   customTypes = types;
@@ -6716,6 +7896,9 @@ async function cloudLoadAll() {
   saveToLocalStorage();
   saveFolderMeta();
   saveCustomTypes();
+
+  // DB에 예문 칸이 없으면 한 번만 조용히 알려 준다.
+  if (cloud.extraColumns === false) notifyExtrasUnavailable();
 }
 
 function applyLoadedDataToUI() {
