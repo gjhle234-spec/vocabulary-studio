@@ -1314,6 +1314,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   transition: .15s;
 }
 .bulk-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px -4px rgba(37, 99, 235, .55); }
+/* 탭이 3개(붙여넣기·표로 입력·예문만)라 좁은 화면에서도 한 줄에 들어가게 한다. */
+.bulk-tabs .bulk-tab { min-width: 0; padding: 9px 3px; font-size: 0.75rem; }
+.bulk-note { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; line-height: 1.55; margin-top: 8px; text-align: left; word-break: keep-all; }
+#example-status { white-space: pre-line; margin-top: 6px; }
+#example-input { line-height: 1.55; }
+#bulk-pane-example .bulk-example code { white-space: normal; word-break: break-word; display: inline-block; }
 .table-tools { display: flex; gap: 6px; margin-bottom: 8px; flex: 0 0 auto; }
 .table-tools .btn { flex: 1 1 0; font-size: 0.73rem; padding: 9px 4px; border-radius: 10px; }
 .table-status {
@@ -2106,6 +2112,7 @@ body.auth-open .app-container { visibility: hidden; }
       <div class="bulk-tabs">
         <button type="button" class="bulk-tab active" id="bulk-tab-text" onclick="switchBulkTab('text')">📝 붙여넣기</button>
         <button type="button" class="bulk-tab" id="bulk-tab-table" onclick="switchBulkTab('table')">📋 표로 입력</button>
+        <button type="button" class="bulk-tab" id="bulk-tab-example" onclick="switchBulkTab('example')">🔁 예문만</button>
       </div>
 
       <div id="bulk-pane-text">
@@ -2121,6 +2128,26 @@ body.auth-open .app-container { visibility: hidden; }
         <div id="copy-prompt-status" class="copy-status"></div>
         <textarea id="copy-prompt-fallback" class="modal-textarea copy-fallback" rows="5" readonly aria-label="복사할 AI 프롬프트"></textarea>
         <textarea id="bulk-input" rows="6" placeholder="여기에 복사/붙여넣기 하세요." class="modal-textarea" style="margin-top: 10px;"></textarea>
+      </div>
+
+      <div id="bulk-pane-example" style="display: none;">
+        <div id="example-guide" style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; text-align: left; font-weight: 600;">
+          지금 폴더의 단어에 <b>예문을 한 번에</b> 채워요.<br>
+          한 줄에 <b>단어 | 예문 | 직독직해 | 영영풀이</b> 순서로 <b>|</b>로 나눠 적어 주세요. 뒤 칸은 비워도 돼요.
+        </div>
+        <div class="bulk-example">
+          <div class="ex-row"><code>apple | She bought a fresh apple. | 그녀는 신선한 사과를 샀다.</code></div>
+          <div class="ex-row"><code>borrow | Can I borrow your pen?</code><span class="ex-note">예문만 넣어도 OK</span></div>
+          <div class="ex-row"><code>climb: They climbed the mountain.</code><span class="ex-note">콜론도 OK</span></div>
+        </div>
+        <div class="ai-prompt-row">
+          <button type="button" class="btn btn-outline ai-prompt-btn" id="btn-fill-example-sample" onclick="fillExampleSample()">✨ 예시 채우기</button>
+          <button type="button" class="btn btn-outline ai-prompt-btn" id="btn-copy-example-prompt" onclick="copyExampleAiPrompt()">🤖 AI 예문 프롬프트</button>
+        </div>
+        <div id="example-copy-status" class="copy-status"></div>
+        <textarea id="example-copy-fallback" class="modal-textarea copy-fallback" rows="5" readonly aria-label="복사할 예문 AI 프롬프트"></textarea>
+        <textarea id="example-input" rows="6" class="modal-textarea" style="margin-top: 10px;" placeholder="예)&#10;apple | She bought a fresh apple. | 그녀는 신선한 사과를 샀다.&#10;borrow | Can I borrow your pen?" oninput="onExampleInput()"></textarea>
+        <div id="example-status" class="table-status"></div>
       </div>
 
       <div id="bulk-pane-table" style="display: none;">
@@ -5403,19 +5430,33 @@ function initBulkTable() {
 }
 
 window.switchBulkTab = function (mode) {
-  bulkTabMode = mode === 'table' ? 'table' : 'text';
+  bulkTabMode = (mode === 'table' || mode === 'example') ? mode : 'text';
   const isTable = bulkTabMode === 'table';
+  const isExample = bulkTabMode === 'example';
   const textPane = document.getElementById('bulk-pane-text');
   const tablePane = document.getElementById('bulk-pane-table');
+  const examplePane = document.getElementById('bulk-pane-example');
   const tabText = document.getElementById('bulk-tab-text');
   const tabTable = document.getElementById('bulk-tab-table');
+  const tabExample = document.getElementById('bulk-tab-example');
   const submit = document.getElementById('bulk-submit-btn');
-  if (textPane) textPane.style.display = isTable ? 'none' : 'block';
+  const title = document.getElementById('bulk-title');
+  if (textPane) textPane.style.display = (isTable || isExample) ? 'none' : 'block';
   if (tablePane) tablePane.style.display = isTable ? 'block' : 'none';
-  if (tabText) tabText.classList.toggle('active', !isTable);
+  if (examplePane) examplePane.style.display = isExample ? 'block' : 'none';
+  if (tabText) tabText.classList.toggle('active', !isTable && !isExample);
   if (tabTable) tabTable.classList.toggle('active', isTable);
-  if (submit) submit.innerText = isTable ? '표 내용 전체 추가' : '대량 추가하기';
+  if (tabExample) tabExample.classList.toggle('active', isExample);
+  if (submit) submit.innerText = isExample ? '예문 채우기' : (isTable ? '표 내용 전체 추가' : '대량 추가하기');
+  if (title) {
+    const memo = getFolderType(currentFolderId) === 'general';
+    title.innerText = isExample ? '예문 묶음 추가' : (memo ? '암기 카드 묶음 추가' : '단어 묶음 추가');
+  }
   if (isTable) updateTableHeaders();
+  if (isExample) {
+    updateExampleGuide();
+    window.onExampleInput();
+  }
 };
 
 window.pickVocabPhoto = function () {
@@ -5607,6 +5648,11 @@ window.openBulkAddModal = function () {
   if (copyStatus) { copyStatus.className = 'copy-status'; copyStatus.innerText = ''; }
   const copyFallback = document.getElementById('copy-prompt-fallback');
   if (copyFallback) { copyFallback.style.display = 'none'; copyFallback.value = ''; }
+  const exampleCopyStatus = document.getElementById('example-copy-status');
+  if (exampleCopyStatus) { exampleCopyStatus.className = 'copy-status'; exampleCopyStatus.innerText = ''; }
+  const exampleCopyFallback = document.getElementById('example-copy-fallback');
+  if (exampleCopyFallback) { exampleCopyFallback.style.display = 'none'; exampleCopyFallback.value = ''; }
+  setExampleStatus('');
   const hasDraft = initBulkTable();
   ui.bulkModal.style.display = 'flex';
   window.switchBulkTab(hasDraft ? 'table' : bulkTabMode);
@@ -5635,7 +5681,10 @@ function applyBulkLabels() {
           '<div class="ex-row"><code>apple : [명사] 사과</code><span class="ex-note">대괄호도 OK</span></div>' +
           '<div class="ex-row"><code>break = 동사, 깨다, 부수다</code><span class="ex-note">뜻이 여러 개면 쉼표</span></div>' +
         '</div>' +
-        '세 가지 형식을 섞어 써도 자동으로 나눠 읽어요.';
+        '세 가지 형식을 섞어 써도 자동으로 나눠 읽어요.' +
+        '<div class="bulk-note">예문까지 함께 넣으려면 뜻 뒤에 <b>|</b>로 이어 적어 주세요.<br>' +
+        '예) <b>apple : [명사] 사과 | She bought an apple. | 그녀는 사과를 샀다.</b><br>' +
+        '<b>🔁 예문만</b> 탭은 이미 있는 단어에 예문만 한 번에 채울 때 써요.</div>';
   }
   if (ui.bulkInput) {
     ui.bulkInput.placeholder = memo
@@ -5650,9 +5699,228 @@ window.closeBulkAddModal = function () {
   ui.bulkInput.value = '';
 };
 
+// ==========================================
+// C-1b. 예문 묶음 추가
+//  - 🔁 예문만 탭: 지금 폴더의 기존 단어에 예문·직독직해·영영풀이를 한 번에 채운다.
+//  - 📝 붙여넣기 탭: '단어 : 뜻 | 예문 | 직독직해 | 영영풀이'로 단어 추가와 함께 넣는다.
+//    (구분자 | 가 없는 줄은 예전과 똑같이 '단어 : 뜻'으로 읽는다)
+// ==========================================
+const EXAMPLE_COLUMN_FIELDS = ['example_sentence', 'example_ko', 'eng_def'];
+// 표에서 복사할 때 딸려 오는 머리말 줄은 건너뛴다.
+const EXAMPLE_HEADER_WORDS = ['단어', '키워드', 'word', 'words', 'keyword', 'english', '영어', '표제어', '뜻'];
+
+// 단어 매칭용 키: 대소문자·앞뒤 공백·줄임표 기호 차이를 무시한다.
+function normalizeWordKey(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/[\u2018\u2019\u201c\u201d]/g, "'")
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[\s"'`(\[]+/, '')
+    .replace(/[\s"'`)\],.;:]+$/, '')
+    .toLowerCase();
+}
+
+// 한 줄을 {head, cols}로 나눈다. cols는 예문·직독직해·영영풀이 칸이다.
+// allowColon이면 'apple: She bought ...'처럼 콜론·등호도 구분자로 본다(예문 탭 전용).
+function splitExampleColumns(line, allowColon) {
+  const raw = String(line === null || line === undefined ? '' : line)
+    .replace(/\u00a0/g, ' ')
+    .replace(/\uFF5C/g, '|')
+    .trim();
+  if (!raw) return null;
+  let parts = null;
+  if (raw.indexOf('|') !== -1) {
+    parts = raw.split('|');
+  } else if (allowColon && /\t/.test(raw)) {
+    // 탭 구분은 예문 탭에서만 쓴다. 붙여넣기 탭의 '단어\t뜻'은 예전처럼 그대로 읽는다.
+    parts = raw.split(/\t+/);
+  } else if (allowColon) {
+    const m = raw.match(/^([\s\S]{1,60}?)\s*[:\uFF1A=]\s*([\s\S]+)$/);
+    if (m) parts = [m[1], m[2]];
+  }
+  if (!parts) return { head: raw, cols: [] };
+  const head = String(parts.shift() || '').trim();
+  return { head: head, cols: parts.map(function (p) { return p.trim(); }) };
+}
+
+function exampleFieldsFromColumns(cols) {
+  const fields = {};
+  EXAMPLE_COLUMN_FIELDS.forEach(function (field) { fields[field] = ''; });
+  (cols || []).slice(0, EXAMPLE_COLUMN_FIELDS.length).forEach(function (value, index) {
+    fields[EXAMPLE_COLUMN_FIELDS[index]] = cleanText(value);
+  });
+  return fields;
+}
+
+function hasExampleFieldValues(fields) {
+  return !!(fields && (cleanText(fields.example_sentence) || cleanText(fields.example_ko) || cleanText(fields.eng_def)));
+}
+
+// 비어 있는 칸은 기존 값을 지우지 않고 그대로 둔다.
+function applyExampleFields(word, fields) {
+  if (!word || !fields) return false;
+  let changed = false;
+  EXAMPLE_COLUMN_FIELDS.forEach(function (field) {
+    const value = cleanText(fields[field]);
+    if (!value) return;
+    if (cleanText(word[field]) !== value) changed = true;
+    word[field] = value;
+    const camel = field === 'example_sentence' ? 'exampleSentence' : (field === 'example_ko' ? 'exampleKo' : 'engDef');
+    if (word[camel] !== undefined) delete word[camel];
+  });
+  return changed;
+}
+
+function parseExampleLines(text, allowColon) {
+  const rows = [];
+  String(text === null || text === undefined ? '' : text).split(/\r?\n/).forEach(function (line, index) {
+    if (!line.trim()) return;
+    const split = splitExampleColumns(line, allowColon);
+    if (!split || !split.head) return;
+    if (EXAMPLE_HEADER_WORDS.indexOf(normalizeWordKey(split.head)) !== -1) return;
+    const fields = exampleFieldsFromColumns(split.cols);
+    if (!hasExampleFieldValues(fields)) return;
+    rows.push({ word: split.head, fields: fields, lineNo: index + 1 });
+  });
+  return rows;
+}
+
+function buildExampleWordIndex() {
+  const index = new Map();
+  (foldersData[currentFolderId] || []).forEach(function (word) {
+    const key = normalizeWordKey(word && word.en);
+    if (key && !index.has(key)) index.set(key, word);
+  });
+  return index;
+}
+
+function summarizeExampleRows(rows) {
+  const index = buildExampleWordIndex();
+  const seen = new Set();
+  const matched = [];
+  const missing = [];
+  (rows || []).forEach(function (row) {
+    const word = index.get(normalizeWordKey(row.word));
+    if (!word) {
+      const label = String(row.word === null || row.word === undefined ? '' : row.word).trim();
+      if (label && missing.indexOf(label) === -1) missing.push(label);
+      return;
+    }
+    if (seen.has(word)) return;
+    seen.add(word);
+    matched.push(word);
+  });
+  return { matched: matched, missing: missing };
+}
+
+function setExampleStatus(text, kind) {
+  const el = document.getElementById('example-status');
+  if (!el) return;
+  el.className = 'table-status' + (kind ? ' ' + kind : '');
+  el.innerText = text || '';
+}
+
+function updateExampleGuide() {
+  const el = document.getElementById('example-guide');
+  if (!el) return;
+  const list = foldersData[currentFolderId] || [];
+  const withExample = list.filter(function (w) { return !!getWordExample(w); }).length;
+  const memo = getFolderType(currentFolderId) === 'general';
+  el.innerHTML = '지금 폴더 ' + (memo ? '카드 ' : '단어 ') + list.length + '개 중 <b>예문이 있는 ' + withExample + '개</b>.' +
+    '<br>한 줄에 <b>' + (memo ? '키워드' : '단어') + ' | 예문 | 직독직해 | 영영풀이</b> 순서로 <b>|</b>로 나눠 적어 주세요. 뒤 칸은 비워도 돼요.';
+}
+
+let examplePreviewTimer = null;
+window.onExampleInput = function () {
+  if (examplePreviewTimer) clearTimeout(examplePreviewTimer);
+  examplePreviewTimer = setTimeout(function () {
+    const input = document.getElementById('example-input');
+    const text = input ? input.value : '';
+    if (!text.trim()) { setExampleStatus(''); return; }
+    const rows = parseExampleLines(text, true);
+    if (!rows.length) {
+      setExampleStatus("형식을 알아보지 못했어요. '단어 | 예문'처럼 한 줄에 하나씩 적어 주세요.", 'err');
+      return;
+    }
+    const summary = summarizeExampleRows(rows);
+    let msg = summary.matched.length
+      ? '✅ ' + summary.matched.length + '개 단어를 찾았어요 (' + rows.length + '줄)'
+      : '⚠️ 이 폴더에서 맞는 단어를 찾지 못했어요';
+    if (summary.missing.length) {
+      const head = summary.missing.slice(0, 4).join(', ');
+      msg += '\n폴더에 없음: ' + head + (summary.missing.length > 4 ? ' 외 ' + (summary.missing.length - 4) + '개' : '');
+    }
+    setExampleStatus(msg, summary.matched.length ? 'ok' : 'err');
+  }, 180);
+};
+
+window.fillExampleSample = function () {
+  const input = document.getElementById('example-input');
+  if (!input) return;
+  input.value = 'apple | She bought a fresh apple at the market. | 그녀는 시장에서 신선한 사과를 샀다.' +
+    '\nborrow | Can I borrow your pen for a minute? | 네 펜을 잠깐 빌려도 될까?';
+  window.onExampleInput();
+};
+
+window.executeExampleFill = function () {
+  if (!currentFolderId || !foldersData[currentFolderId]) return;
+  const input = document.getElementById('example-input');
+  const text = input ? input.value : '';
+  if (!text.trim()) return alert('예문을 붙여넣어 주세요.\n예) apple | She bought a fresh apple.');
+
+  const rows = parseExampleLines(text, true);
+  if (!rows.length) return alert("형식을 알아보지 못했어요.\n'단어 | 예문'처럼 한 줄에 하나씩 적어 주세요.");
+
+  const index = buildExampleWordIndex();
+  const beforeHad = new Map();
+  const touched = new Set();
+  const missing = [];
+
+  rows.forEach(function (row) {
+    const word = index.get(normalizeWordKey(row.word));
+    if (!word) {
+      const label = String(row.word === null || row.word === undefined ? '' : row.word).trim();
+      if (label && missing.indexOf(label) === -1) missing.push(label);
+      return;
+    }
+    if (!beforeHad.has(word)) beforeHad.set(word, hasWordExtras(word));
+    if (applyExampleFields(word, row.fields)) touched.add(word);
+  });
+
+  if (!touched.size) {
+    let msg = '바뀐 단어가 없어요.';
+    if (missing.length) msg += '\n폴더에 없는 단어: ' + missing.slice(0, 6).join(', ') + (missing.length > 6 ? ' 외 ' + (missing.length - 6) + '개' : '');
+    msg += '\n\n단어 철자가 폴더의 단어와 같은지 확인해 주세요.';
+    return alert(msg);
+  }
+
+  let fresh = 0;
+  let replaced = 0;
+  touched.forEach(function (word) {
+    if (beforeHad.get(word)) replaced++;
+    else fresh++;
+  });
+
+  saveToLocalStorage();
+  renderManageList(ui.inputSearch.value.toLowerCase());
+  if (input) input.value = '';
+  setExampleStatus('');
+  window.closeBulkAddModal();
+
+  let msg = '✅ ' + touched.size + '개 단어의 예문을 채웠어요.';
+  const bits = [];
+  if (fresh) bits.push('새로 넣음 ' + fresh + '개');
+  if (replaced) bits.push('바꿈 ' + replaced + '개');
+  if (bits.length) msg += ' (' + bits.join(' · ') + ')';
+  if (missing.length) msg += '\n폴더에 없어 건너뜀 ' + missing.length + '개: ' + missing.slice(0, 6).join(', ') + (missing.length > 6 ? ' 외 ' + (missing.length - 6) + '개' : '');
+  alert(msg);
+};
+
 window.executeBulkAdd = function () {
   if (!currentFolderId || !foldersData[currentFolderId]) return;
   if (bulkTabMode === 'table') { executeTableAdd(); return; }
+  if (bulkTabMode === 'example') { window.executeExampleFill(); return; }
 
   const text = ui.bulkInput.value;
   if (!text.trim()) return alert("단어들을 입력해주세요.");
@@ -5661,18 +5929,31 @@ window.executeBulkAdd = function () {
   let added = 0;
   let dup = 0;
   let invalid = 0;
+  let exampleFilled = 0;
 
   text.split(/\r?\n/).forEach(function (line) {
     if (!line.trim()) return;
-    const parsed = parseVocabLine(line, memo, false);
+    // '|' 뒤의 칸은 예문·직독직해·영영풀이. '|'가 없으면 예전과 똑같이 읽는다.
+    const split = splitExampleColumns(line, false);
+    const parsed = parseVocabLine(split.head, memo, false);
     if (!parsed || !parsed.en || !parsed.ko) { invalid++; return; }
-    if (foldersData[currentFolderId].some(function (w) { return w.en === parsed.en; })) { dup++; return; }
-    foldersData[currentFolderId].push({ en: parsed.en, ko: parsed.ko, pos: parsed.pos, isFavorite: false });
+    const fields = exampleFieldsFromColumns(split.cols);
+
+    const existing = foldersData[currentFolderId].find(function (w) { return w.en === parsed.en; });
+    if (existing) {
+      if (hasExampleFieldValues(fields) && applyExampleFields(existing, fields)) exampleFilled++;
+      else dup++;
+      return;
+    }
+
+    const word = { en: parsed.en, ko: parsed.ko, pos: parsed.pos, isFavorite: false };
+    applyExampleFields(word, fields);
+    foldersData[currentFolderId].push(word);
     selectedWordsSet.add(parsed.en);
     added++;
   });
 
-  if (added > 0) {
+  if (added > 0 || exampleFilled > 0) {
     saveToLocalStorage();
     window.closeBulkAddModal();
     renderManageList(ui.inputSearch.value.toLowerCase());
@@ -5680,8 +5961,9 @@ window.executeBulkAdd = function () {
 
   let msg = '';
   if (added) msg += added + (memo ? '개의 암기 카드를 추가했어요.' : '개의 단어를 추가했어요.');
+  if (exampleFilled) msg += (msg ? '\n' : '') + exampleFilled + '개는 이미 있던 단어라 예문만 채웠어요.';
   if (dup) msg += (msg ? '\n' : '') + dup + '개는 이미 있어서 건너뛰었어요.';
-  if (invalid) msg += (msg ? '\n' : '') + invalid + '줄은 형식을 알아보지 못했어요. (예: apple : 사과)';
+  if (invalid) msg += (msg ? '\n' : '') + invalid + '줄은 형식을 알아보지 못했어요. (예: apple : 사과 | She bought an apple.)';
   alert(msg || '추가된 항목이 없습니다.');
 };
 
@@ -5711,6 +5993,8 @@ function buildAiPrompt() {
     lines.push('- 뜻이 여러 개면 쉼표(,)로 구분. 예) 깨다, 부수다');
     lines.push('- 예) apple : [명사] 사과');
     lines.push('- 예) break : [동사] 깨다, 부수다');
+    lines.push('- 예문까지 필요하면 뜻 뒤에 | 로 예문, 직독직해, 영영풀이를 붙여 줘');
+    lines.push('- 예) apple : [명사] 사과 | She bought a fresh apple. | 그녀는 신선한 사과를 샀다.');
   }
   lines.push('');
   lines.push('[할 일]');
@@ -5781,6 +6065,63 @@ window.copyAiPrompt = function () {
       if (status) {
         status.className = 'copy-status';
         status.innerText = '✅ 복사 완료! ChatGPT·Gemini 등에 사진이나 내용과 함께 붙여 넣으세요.';
+      }
+      return;
+    }
+    showToast('⚠️ 자동 복사가 막혔어요. 아래 칸의 글자를 길게 눌러 복사해 주세요.');
+    if (status) {
+      status.className = 'copy-status err';
+      status.innerText = '⚠️ 이 브라우저에서는 자동 복사가 막혔어요. 아래 칸을 길게 눌러 전체 선택 → 복사해 주세요.';
+    }
+    if (fallback) {
+      fallback.value = prompt;
+      fallback.style.display = 'block';
+      try { fallback.focus(); fallback.select(); } catch (e) { /* 무시 */ }
+    }
+  });
+};
+
+function buildExampleAiPrompt() {
+  const cfg = getTypeConfig(currentFolderId);
+  const words = (foldersData[currentFolderId] || [])
+    .map(function (w) { return String((w && w.en) === null || (w && w.en) === undefined ? '' : w.en).trim(); })
+    .filter(function (v) { return !!v; });
+  const lines = [];
+  lines.push('너는 내 단어장 앱에 넣을 예문을 만들어 주는 도우미야.');
+  if (cfg.name) lines.push('지금 폴더: ' + cfg.name);
+  lines.push('');
+  lines.push('[출력 형식]');
+  lines.push("한 줄에 하나씩, '단어 | 예문 | 직독직해' 형식으로만 적어 줘.");
+  lines.push('- 단어는 아래 목록의 철자를 그대로 써 줘 (바꾸면 앱이 못 찾아요)');
+  lines.push('- 예문은 그 단어가 꼭 들어간 짧은 영어 문장 1개');
+  lines.push('- 직독직해는 예문을 한국어로 자연스럽게 옮긴 문장');
+  lines.push('- 예) apple | She bought a fresh apple. | 그녀는 신선한 사과를 샀다.');
+  lines.push('');
+  lines.push('[단어 목록]');
+  if (!words.length) {
+    lines.push('(아직 단어가 없어요)');
+  } else {
+    words.slice(0, 100).forEach(function (w) { lines.push(w); });
+    if (words.length > 100) lines.push('... 외 ' + (words.length - 100) + '개');
+  }
+  lines.push('');
+  lines.push('설명·인사말·번호 없이, 정리된 줄만 답해 줘.');
+  return lines.join('\n');
+}
+
+window.copyExampleAiPrompt = function () {
+  const prompt = buildExampleAiPrompt();
+  const status = document.getElementById('example-copy-status');
+  const fallback = document.getElementById('example-copy-fallback');
+  if (fallback) { fallback.style.display = 'none'; fallback.value = ''; }
+  if (status) { status.className = 'copy-status'; status.innerText = '복사하는 중…'; }
+
+  copyTextToClipboard(prompt).then(function (ok) {
+    if (ok) {
+      showToast('✅ 복사 완료! AI에 붙여넣고 받은 줄을 예문 칸에 다시 붙여넣으세요');
+      if (status) {
+        status.className = 'copy-status';
+        status.innerText = '✅ 복사 완료! AI가 만든 줄을 아래 예문 칸에 붙여넣으면 돼요.';
       }
       return;
     }
