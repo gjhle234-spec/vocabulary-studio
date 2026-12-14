@@ -5750,6 +5750,24 @@ function exampleFieldsFromColumns(cols) {
   (cols || []).slice(0, EXAMPLE_COLUMN_FIELDS.length).forEach(function (value, index) {
     fields[EXAMPLE_COLUMN_FIELDS[index]] = cleanText(value);
   });
+  return swapExampleColumnsIfReversed(fields);
+}
+
+// '단어 | 한국어 해석 | English example'처럼 예문·해석 순서를 바꿔 적은 경우 바로잡는다.
+// (예문 칸이 한글뿐이고 해석 칸이 영어뿐일 때만 바꾼다 — 일본어·중국어 예문은 그대로 둔다)
+function swapExampleColumnsIfReversed(fields) {
+  if (!fields) return fields;
+  const example = cleanText(fields.example_sentence);
+  const korean = cleanText(fields.example_ko);
+  if (!example || !korean) return fields;
+  const exampleHasHangul = /[\uAC00-\uD7A3]/.test(example);
+  const exampleHasLatin = /[A-Za-z]{2,}/.test(example);
+  const koreanHasHangul = /[\uAC00-\uD7A3]/.test(korean);
+  const koreanHasLatin = /[A-Za-z]{2,}/.test(korean);
+  if (exampleHasHangul && !exampleHasLatin && koreanHasLatin && !koreanHasHangul) {
+    fields.example_sentence = korean;
+    fields.example_ko = example;
+  }
   return fields;
 }
 
@@ -5828,7 +5846,8 @@ function updateExampleGuide() {
   const withExample = list.filter(function (w) { return !!getWordExample(w); }).length;
   const memo = getFolderType(currentFolderId) === 'general';
   el.innerHTML = '지금 폴더 ' + (memo ? '카드 ' : '단어 ') + list.length + '개 중 <b>예문이 있는 ' + withExample + '개</b>.' +
-    '<br>한 줄에 <b>' + (memo ? '키워드' : '단어') + ' | 예문 | 직독직해 | 영영풀이</b> 순서로 <b>|</b>로 나눠 적어 주세요. 뒤 칸은 비워도 돼요.';
+    '<br>한 줄에 <b>' + (memo ? '키워드' : '단어') + ' | 예문 | 직독직해 | 영영풀이</b> 순서로 <b>|</b>로 나눠 적어 주세요. 뒤 칸은 비워도 돼요.' +
+    '<br>예문과 해석 순서가 바뀌어도 바로잡아 넣어요.';
 }
 
 let examplePreviewTimer = null;
@@ -5895,6 +5914,7 @@ window.executeExampleFill = function () {
     return alert(msg);
   }
 
+  const memo = getFolderType(currentFolderId) === 'general';
   let fresh = 0;
   let replaced = 0;
   touched.forEach(function (word) {
@@ -5908,7 +5928,8 @@ window.executeExampleFill = function () {
   setExampleStatus('');
   window.closeBulkAddModal();
 
-  let msg = '✅ ' + touched.size + '개 단어의 예문을 채웠어요.';
+  const noun = memo ? '카드' : '단어';
+  let msg = '✅ ' + touched.size + '개 ' + noun + '의 예문을 채웠어요.';
   const bits = [];
   if (fresh) bits.push('새로 넣음 ' + fresh + '개');
   if (replaced) bits.push('바꿈 ' + replaced + '개');
