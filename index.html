@@ -495,6 +495,10 @@ body {
 .quick-link-count { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); flex: 0 0 auto; }
 .edit-bar { display: flex; gap: 8px; width: 100%; margin-top: 12px; flex: 0 0 auto; flex-wrap: wrap; }
 .edit-bar > .btn-block { flex: 1; }
+/* 훈련할 단어 고르기: 목록 아래 한 줄 버튼 */
+.train-pick-btn { width: 100%; padding: 9px 8px; font-size: 0.8rem; }
+.select-clear-btn { border: none; background: none; color: var(--primary); font-size: 0.78rem; font-weight: 800; cursor: pointer; padding: 2px 0; font-family: inherit; }
+.select-clear-btn:hover { text-decoration: underline; }
 /* 폴더 선택 모드: 이동(묶기) 버튼은 한 줄 전체, 휴지통 버튼은 그 아래 */
 #folder-bottom-edit .move-btn { flex: 1 1 100%; }
 
@@ -1823,6 +1827,7 @@ body.auth-open .app-container { visibility: hidden; }
       </label>
       <div class="select-row-right">
         <span id="selected-count" class="muted">0개 선택됨</span>
+        <button type="button" id="btn-clear-selection" class="select-clear-btn" style="display: none;" onclick="clearWordSelection()">선택 해제</button>
       </div>
     </div>
 
@@ -1835,7 +1840,13 @@ body.auth-open .app-container { visibility: hidden; }
         <button class="btn btn-soft" onclick="openFlashcardModal()">🃏 플래시카드 복습</button>
         <button class="btn btn-soft" onclick="openTutorialModal()">📖 훈련 가이드</button>
       </div>
+      <button type="button" id="btn-train-pick" class="btn btn-soft train-pick-btn" onclick="enterWordTrainMode()">☑️ 훈련할 단어만 골라서 시작</button>
       <button class="btn btn-cta" onclick="startTraining()">🚀 암기 훈련 시작</button>
+    </div>
+
+    <div id="word-train-bottom" class="edit-bar" style="display: none;">
+      <button class="btn btn-ghost" style="flex: 0 0 auto;" onclick="exitWordTrainMode()">취소</button>
+      <button id="btn-train-selected" class="btn btn-primary" style="flex: 1;" disabled onclick="startSelectedTraining()">🚀 선택한 단어 훈련 시작</button>
     </div>
 
     <div id="word-edit-bottom" class="edit-bar" style="display: none;">
@@ -2573,6 +2584,8 @@ let selectedWordsSet = new Set();
 let selectedFoldersSet = new Set();
 let isFolderEditMode = false;
 let isWordEditMode = false;
+// '훈련할 단어만 골라서 시작' 모드. 단어 목록에 체크박스가 보이고, 고른 단어만 훈련한다.
+let isWordTrainMode = false;
 
 let globalClickLock = false;
 // 롱프레스로 선택 모드에 들어간 직후, 손을 떼며 생기는 '가짜 클릭' 한 번만 무시한다.
@@ -2627,6 +2640,10 @@ let trackCurrent = null;
 let trackRound = null;     // 2단계 짝짓기: { items, matched[], left[], right[], picked }
 let quizFinished = false;
 let pendingResumeRecord = null;
+// 이어풀기 모달을 띄운 중간 저장 항목의 키('처음부터 새로 풀기'에서 그 항목만 지운다)
+let pendingResumeKey = null;
+// 선택 훈련: 이번 세션에서 훈련할 단어(en) 목록. null이면 폴더 전체 단어로 훈련한다.
+let quizSelectionEns = null;
 let quizHintOpen = false;
 // 훈련 중간 저장(localStorage). 폴더키 + 모드별로 하나씩 둔다.
 const QUIZ_PROGRESS_KEY = 'my_vocab_quiz_progress_v1';
@@ -3032,6 +3049,10 @@ function initApp() {
   ui.btnBatchDelete = document.getElementById('btn-batch-delete');
   ui.btnUndo = document.getElementById('btn-undo');
   ui.wordEditBottom = document.getElementById('word-edit-bottom');
+  ui.wordTrainBottom = document.getElementById('word-train-bottom');
+  ui.btnTrainSelected = document.getElementById('btn-train-selected');
+  ui.btnTrainPick = document.getElementById('btn-train-pick');
+  ui.btnClearSelection = document.getElementById('btn-clear-selection');
 
   ui.normalBottomActions = document.getElementById('normal-bottom-actions');
   ui.trashBottomActions = document.getElementById('trash-bottom-actions');
@@ -3121,7 +3142,16 @@ function initApp() {
 
   if (ui.checkAll) {
     ui.checkAll.addEventListener('change', function (e) {
-      if (!currentFolderId || currentFolderId === "⭐ 즐겨찾기") return;
+      if (!currentFolderId) return;
+      // 훈련할 단어 고르기 모드에서는 지금 화면에 보이는(검색 결과) 단어만 골라 준다.
+      if (isWordTrainMode) {
+        const visible = visibleViewWords();
+        if (e.target.checked) visible.forEach(function (w) { selectedWordsSet.add(w.en); });
+        else visible.forEach(function (w) { selectedWordsSet.delete(w.en); });
+        renderManageList(ui.inputSearch.value.toLowerCase().trim());
+        return;
+      }
+      if (currentFolderId === "⭐ 즐겨찾기") return;
       const targetWords = (currentFolderId === "🗑️ 휴지통") ? foldersData["🗑️ 휴지통"] : foldersData[currentFolderId];
       if (!targetWords) return;
       if (e.target.checked) {
@@ -3222,7 +3252,7 @@ function applyTutorialContent(isPrestart) {
       });
     }
     if (tip) {
-      tip.innerHTML = '<b>💡 채점 팁</b><br>- 예문·영영풀이 속 목표 단어는 <b>____</b>로 가렸어요.<br>- 대소문자와 단순 어미 변화(s, ed, ing…)는 같은 단어로 봐요.<br>- 틀린 단어는 뒤에서 <b>한 번 더</b> 나옵니다.';
+      tip.innerHTML = '<b>💡 채점 팁</b><br>- 예문·영영풀이 속 목표 단어는 <b>____</b>로 가렸어요.<br>- 대소문자와 단순 어미 변화(s, ed, ing…)는 같은 단어로 봐요.<br>- 틀린 단어는 뒤에서 <b>한 번 더</b> 나옵니다.<br>- 시험 범위만 외우고 싶으면 목록에서 <b>☑️ 훈련할 단어만 골라서 시작</b>하세요.';
     }
     return;
   }
@@ -3253,8 +3283,8 @@ function applyTutorialContent(isPrestart) {
   }
   if (tip) {
     tip.innerHTML = reverse
-      ? '<b>💡 채점 팁</b><br>- <b>대소문자·앞뒤 공백</b>은 무시하고 채점해요.<br>- 헷갈리는 철자는 힌트가 도와줘요. 틀리면 <b>다시 나옵니다!</b>'
-      : '<b>💡 스마트 채점 팁</b><br>- <b>소괄호 ( )</b> 안의 한자·부연설명은 생략해도 정답 인정!<br>- 뜻이 여러 개일 때 <b>그중 1개만</b> 적어도 정답 처리됩니다!';
+      ? '<b>💡 채점 팁</b><br>- <b>대소문자·앞뒤 공백</b>은 무시하고 채점해요.<br>- 헷갈리는 철자는 힌트가 도와줘요. 틀리면 <b>다시 나옵니다!</b><br>- 시험 범위만 외우고 싶으면 목록에서 <b>☑️ 훈련할 단어만 골라서 시작</b>하세요.'
+      : '<b>💡 스마트 채점 팁</b><br>- <b>소괄호 ( )</b> 안의 한자·부연설명은 생략해도 정답 인정!<br>- 뜻이 여러 개일 때 <b>그중 1개만</b> 적어도 정답 처리됩니다!<br>- 시험 범위만 외우고 싶으면 목록에서 <b>☑️ 훈련할 단어만 골라서 시작</b>하세요.';
   }
 }
 
@@ -4343,6 +4373,10 @@ window.goToFolderView = function () {
   ui.folderView.style.display = 'flex';
   currentFolderId = null;
   isWordEditMode = false;
+  isWordTrainMode = false;
+  quizSelectionEns = null;
+  pendingResumeKey = null;
+  selectedWordsSet.clear();
   window.exitFolderEditMode();
   resetGlobalSearch();
 };
@@ -4383,14 +4417,18 @@ function updateFlashcardStarIcon() {
 
 function updateWordEditUI() {
   const isTrash = (currentFolderId === "🗑️ 휴지통");
-  if (ui.selectRow) ui.selectRow.style.display = (isWordEditMode || isTrash) ? 'flex' : 'none';
+  const isSelecting = isWordEditMode || isWordTrainMode;
+  if (ui.selectRow) ui.selectRow.style.display = (isSelecting || isTrash) ? 'flex' : 'none';
   if (ui.wordEditBottom) ui.wordEditBottom.style.display = isWordEditMode ? 'flex' : 'none';
-  if (ui.normalBottomActions) ui.normalBottomActions.style.display = (isTrash || isWordEditMode) ? 'none' : 'flex';
+  if (ui.wordTrainBottom) ui.wordTrainBottom.style.display = isWordTrainMode ? 'flex' : 'none';
+  if (ui.normalBottomActions) ui.normalBottomActions.style.display = (isTrash || isSelecting) ? 'none' : 'flex';
   if (ui.trashBottomActions) ui.trashBottomActions.style.display = isTrash ? 'flex' : 'none';
+  if (ui.btnClearSelection) ui.btnClearSelection.style.display = isWordTrainMode ? 'inline-flex' : 'none';
 }
 
 function enterWordEditMode(en) {
   if (!currentFolderId || currentFolderId === "🗑️ 휴지통" || currentFolderId === "⭐ 즐겨찾기") return;
+  isWordTrainMode = false;
   isWordEditMode = true;
   selectedWordsSet.clear();
   if (en) selectedWordsSet.add(en);
@@ -4404,6 +4442,30 @@ window.exitWordEditMode = function () {
   selectedWordsSet.clear();
   updateWordEditUI();
   renderManageList(ui.inputSearch.value.toLowerCase());
+};
+
+// ── 훈련할 단어만 고르기 (선택 → 선택한 단어로 훈련 시작) ──
+window.enterWordTrainMode = function () {
+  if (!currentFolderId || currentFolderId === "🗑️ 휴지통") return;
+  isWordEditMode = false;
+  isWordTrainMode = true;
+  selectedWordsSet.clear();
+  updateWordEditUI();
+  renderManageList(ui.inputSearch.value.toLowerCase().trim());
+  showToast('☑️ 훈련할 단어를 눌러 고르세요. 고른 단어만 훈련해요.');
+};
+
+window.exitWordTrainMode = function () {
+  isWordTrainMode = false;
+  selectedWordsSet.clear();
+  updateWordEditUI();
+  renderManageList(ui.inputSearch.value.toLowerCase().trim());
+};
+
+window.clearWordSelection = function () {
+  if (!isWordTrainMode && !isWordEditMode) return;
+  selectedWordsSet.clear();
+  renderManageList(ui.inputSearch.value.toLowerCase().trim());
 };
 
 function resetGlobalSearch() {
@@ -4527,6 +4589,9 @@ function openFolder(folderName) {
   ui.manageView.style.display = 'flex';
 
   isWordEditMode = false;
+  isWordTrainMode = false;
+  quizSelectionEns = null;
+  pendingResumeKey = null;
   selectedWordsSet.clear();
   ui.inputSearch.value = '';
 
@@ -4662,12 +4727,12 @@ function renderManageList(filterText) {
     ui.listWords.appendChild(empty);
   }
 
-  const showCheckbox = isWordEditMode || currentFolderId === "🗑️ 휴지통";
+  const showCheckbox = isWordEditMode || isWordTrainMode || currentFolderId === "🗑️ 휴지통";
   const showDeletePill = isWordEditMode;
 
   filtered.forEach(function (item) {
     const li = document.createElement('li');
-    li.className = 'word-item' + (selectedWordsSet.has(item.en) ? ' selected' : '') + (isWordEditMode ? ' editing' : '');
+    li.className = 'word-item' + (selectedWordsSet.has(item.en) ? ' selected' : '') + ((isWordEditMode || isWordTrainMode) ? ' editing' : '');
 
     const wrapper = document.createElement('div');
     wrapper.className = 'word-info-wrapper';
@@ -4683,7 +4748,7 @@ function renderManageList(filterText) {
         e.stopPropagation();
         if (e.target.checked) selectedWordsSet.add(item.en);
         else selectedWordsSet.delete(item.en);
-        renderManageList(ui.inputSearch.value.toLowerCase());
+        renderManageList(ui.inputSearch.value.toLowerCase().trim());
       });
       wrapper.appendChild(checkbox);
     }
@@ -4792,7 +4857,7 @@ function renderManageList(filterText) {
     let pressTimer = null;
 
     const startWordPress = function () {
-      if (isWordEditMode) return;
+      if (isWordEditMode || isWordTrainMode) return;
       if (currentFolderId === "🗑️ 휴지통" || currentFolderId === "⭐ 즐겨찾기") return;
       wordLongPressFired = false;
       if (wordPressTimer) { clearTimeout(wordPressTimer); wordPressTimer = null; }
@@ -4822,7 +4887,11 @@ function renderManageList(filterText) {
       if (isWordEditMode) {
         if (selectedWordsSet.has(item.en)) selectedWordsSet.delete(item.en);
         else selectedWordsSet.add(item.en);
-        renderManageList(ui.inputSearch.value.toLowerCase());
+        renderManageList(ui.inputSearch.value.toLowerCase().trim());
+      } else if (isWordTrainMode) {
+        if (selectedWordsSet.has(item.en)) selectedWordsSet.delete(item.en);
+        else selectedWordsSet.add(item.en);
+        renderManageList(ui.inputSearch.value.toLowerCase().trim());
       } else {
         window.openWordDetail(item, item.currentFolder || undefined);
       }
@@ -4842,16 +4911,29 @@ function renderManageList(filterText) {
     ui.listWords.appendChild(empty);
   }
 
-  updateSelectCount(currentWords.length);
+  updateSelectCount(isWordTrainMode ? filtered.length : currentWords.length, isWordTrainMode ? filtered : null);
 }
 
-function updateSelectCount(totalCount) {
+function updateSelectCount(totalCount, visibleWords) {
   const n = selectedWordsSet.size;
   if (ui.selectedCount) ui.selectedCount.innerText = n + '개 선택됨';
-  if (ui.checkAll) ui.checkAll.checked = (n === totalCount && totalCount > 0);
+  if (ui.checkAll) {
+    if (visibleWords) {
+      // 훈련 선택: 검색에 보이는 단어가 모두 골라졌을 때만 체크
+      ui.checkAll.checked = visibleWords.length > 0 && visibleWords.every(function (w) { return selectedWordsSet.has(w.en); });
+    } else {
+      ui.checkAll.checked = (n === totalCount && totalCount > 0);
+    }
+  }
   if (ui.btnBatchDelete) {
     ui.btnBatchDelete.disabled = n === 0;
     ui.btnBatchDelete.innerText = n > 0 ? ('🗑️ ' + n + '개 휴지통으로') : '🗑️ 선택한 단어 삭제';
+  }
+  if (ui.btnTrainSelected) {
+    ui.btnTrainSelected.disabled = n === 0;
+    ui.btnTrainSelected.innerText = n > 0
+      ? ('🚀 선택한 ' + n + '개 단어 훈련 시작')
+      : '🚀 선택한 단어 훈련 시작';
   }
 }
 
@@ -6017,11 +6099,32 @@ function collectQuizTargetWords() {
   if (currentFolderId === "⭐ 즐겨찾기") {
     targetWords = favoriteTargetWords();
   } else {
-    const list = foldersData[currentFolderId] || [];
-    const picked = list.filter(function (w) { return selectedWordsSet.has(w.en); });
-    targetWords = picked.length > 0 ? picked : list.slice();
+    targetWords = (foldersData[currentFolderId] || []).slice();
+  }
+  // '훈련할 단어만 골라서 시작'으로 들어온 경우: 고른 단어만 훈련 대상이다.
+  if (quizSelectionEns && quizSelectionEns.length) {
+    const wanted = {};
+    quizSelectionEns.forEach(function (en) { wanted[en] = true; });
+    return targetWords.filter(function (w) { return w && wanted[w.en]; });
   }
   return targetWords;
+}
+
+// 지금 화면(폴더/즐겨찾기 필터)에서 보이는 단어 목록. 즐겨찾기는 원본 폴더 정보가 붙은 복사본이다.
+function currentViewWords() {
+  if (!currentFolderId) return [];
+  if (currentFolderId === "⭐ 즐겨찾기") return favoriteTargetWords();
+  return (foldersData[currentFolderId] || []).slice();
+}
+
+// 그중 검색어까지 적용해 실제로 화면에 보이는 단어 목록
+function visibleViewWords() {
+  const all = currentViewWords();
+  const q = (ui.inputSearch ? ui.inputSearch.value : '').toLowerCase().trim();
+  if (!q) return all;
+  return all.filter(function (w) {
+    return String(w.en).toLowerCase().indexOf(q) !== -1 || String(w.ko).toLowerCase().indexOf(q) !== -1;
+  });
 }
 
 function stageLabel(stage) {
@@ -6140,22 +6243,56 @@ function writeQuizProgressStore(store) {
 }
 
 function progressEntryKey(folderKey, mode) { return String(folderKey) + '::' + String(mode); }
+// 선택 훈련은 같은 폴더·같은 모드라도 '고른 단어'가 다르므로 별도 키에 저장한다.
+// (폴더 전체 훈련 기록과 섞이지 않아 이어풀이가 엉뚱한 단어로 시작하지 않는다)
+function selectionProgressKey(folderKey, mode) { return String(folderKey) + '::selection::' + String(mode); }
+
+function hasQuizSelection() { return !!(quizSelectionEns && quizSelectionEns.length); }
+
+function currentProgressEntryKey() {
+  return hasQuizSelection()
+    ? selectionProgressKey(currentFolderId, quizModeKey())
+    : progressEntryKey(currentFolderId, quizModeKey());
+}
 
 function loadQuizProgress(folderKey, mode) {
   const store = readQuizProgressStore();
   return store[progressEntryKey(folderKey, mode)] || null;
 }
 
-function findQuizProgressForFolder(folderKey) {
+// folderKey의 중간 저장 중 가장 최근 것을 찾는다.
+// selectionEns를 넘기면 '그 단어들로 시작한 선택 훈련' 기록만 찾고,
+// 넘기지 않으면 폴더 전체 훈련 기록만 찾는다(선택 훈련 기록은 건너뛴다).
+function findQuizProgressEntry(folderKey, selectionEns) {
   const store = readQuizProgressStore();
+  const wanted = selectionEns ? selectionEns.slice().sort().join('\u0001') : '';
   let best = null;
   Object.keys(store).forEach(function (key) {
     const rec = store[key];
     if (!rec || rec.folderKey !== folderKey) return;
     if (!rec.totalCount || !rec.stage || rec.stage < 1 || rec.stage > 3) return;
-    if (!best || (rec.savedAt || 0) > (best.savedAt || 0)) best = rec;
+    if (wanted) {
+      if (!rec.selection) return;
+      if ((rec.items || []).slice().sort().join('\u0001') !== wanted) return;
+    } else if (rec.selection) {
+      return;
+    }
+    if (!best || (rec.savedAt || 0) > (best.rec.savedAt || 0)) best = { key: key, rec: rec };
   });
   return best;
+}
+
+function findQuizProgressForFolder(folderKey) {
+  const entry = findQuizProgressEntry(folderKey, null);
+  return entry ? entry.rec : null;
+}
+
+function clearQuizProgressEntry(key) {
+  if (!key) return;
+  const store = readQuizProgressStore();
+  if (!store[key]) return;
+  delete store[key];
+  writeQuizProgressStore(store);
 }
 
 function clearQuizProgressRecords(folderKey) {
@@ -6187,6 +6324,7 @@ function saveQuizProgressNow() {
   const record = {
     v: 1,
     folderKey: currentFolderId,
+    selection: hasQuizSelection(),
     mode: mode,
     track: quizTrack,
     direction: quizDirection,
@@ -6204,7 +6342,7 @@ function saveQuizProgressNow() {
     savedAt: Date.now()
   };
   const store = readQuizProgressStore();
-  store[progressEntryKey(currentFolderId, mode)] = record;
+  store[currentProgressEntryKey()] = record;
   writeQuizProgressStore(store);
 }
 
@@ -6212,7 +6350,10 @@ function openQuizResumeModal(rec) {
   const el = document.getElementById('quiz-resume-text');
   if (el) {
     const done = Math.max(0, Math.min(rec.totalCount, rec.answeredCount || 0));
-    el.innerHTML = '이전에 풀던 기록이 있어요 <b>(' + done + '/' + rec.totalCount + ' 완료)</b>.<br>' +
+    const head = rec.selection
+      ? '선택한 ' + ((rec.items || []).length) + '개 단어로 풀던 기록이 있어요'
+      : '이전에 풀던 기록이 있어요';
+    el.innerHTML = head + ' <b>(' + done + '/' + rec.totalCount + ' 완료)</b>.<br>' +
       trackLabelOf(rec.track) + ' · ' + trackStageShortLabel(rec.track, rec.stage) + '에서 멈췄어요.<br>이어서 풀까요?';
   }
   const m = document.getElementById('quiz-resume-modal');
@@ -6248,6 +6389,13 @@ function openQuizModeModal() {
     ? '영영풀이 있는 단어 ' + defCount + '개 · 4지선다 → 짝짓기 → 스펠링'
     : '영영풀이를 넣은 단어가 없어요. 단어를 수정해 영영풀이를 넣어 주세요.', defCount > 0);
 
+  const descEl = document.getElementById('quiz-mode-desc');
+  if (descEl) {
+    descEl.innerText = hasQuizSelection()
+      ? '고른 단어 ' + words.length + '개로 훈련해요. 같은 단어를 세 가지 방법으로 연습할 수 있어요.'
+      : '같은 단어를 세 가지 방법으로 연습할 수 있어요.';
+  }
+
   const m = document.getElementById('quiz-mode-modal');
   if (m) m.style.display = 'flex';
 }
@@ -6255,13 +6403,41 @@ function openQuizModeModal() {
 window.startTraining = function () {
   if (!currentFolderId) return;
   if (currentFolderId === '🗑️ 휴지통') return alert('휴지통에서는 훈련할 수 없어요. 단어를 복구한 뒤 시작해 주세요.');
+  // 이 버튼은 폴더(또는 즐겨찾기 보기) 전체로 훈련하는 길이다. 선택 훈련 상태는 버린다.
+  quizSelectionEns = null;
+  isWordTrainMode = false;
+  pendingResumeKey = null;
+  updateWordEditUI();
   const words = collectQuizTargetWords();
   if (!words.length) return alert('훈련할 단어가 없어요. 먼저 단어를 추가해 주세요!');
   pendingQuizLang = folderLang(currentFolderId);
-  const saved = findQuizProgressForFolder(currentFolderId);
+  const saved = findQuizProgressEntry(currentFolderId, null);
   if (saved) {
-    pendingResumeRecord = saved;
-    openQuizResumeModal(saved);
+    pendingResumeRecord = saved.rec;
+    pendingResumeKey = saved.key;
+    openQuizResumeModal(saved.rec);
+    return;
+  }
+  openQuizModeModal();
+};
+
+// 목록에서 고른 단어만 훈련한다.
+window.startSelectedTraining = function () {
+  if (!currentFolderId || currentFolderId === '🗑️ 휴지통') return;
+  const picked = currentViewWords().filter(function (w) { return selectedWordsSet.has(w.en); });
+  if (!picked.length) return alert('훈련할 단어를 먼저 골라 주세요.\n단어를 누르면 선택됩니다.');
+  quizSelectionEns = picked.map(function (w) { return w.en; });
+  isWordTrainMode = false;
+  selectedWordsSet.clear();
+  updateWordEditUI();
+  renderManageList(ui.inputSearch.value.toLowerCase().trim());
+  pendingQuizLang = folderLang(currentFolderId);
+  pendingResumeKey = null;
+  const saved = findQuizProgressEntry(currentFolderId, quizSelectionEns);
+  if (saved) {
+    pendingResumeRecord = saved.rec;
+    pendingResumeKey = saved.key;
+    openQuizResumeModal(saved.rec);
     return;
   }
   openQuizModeModal();
@@ -6270,20 +6446,35 @@ window.startTraining = function () {
 window.startQuizFresh = function () {
   pendingResumeRecord = null;
   window.closeQuizResumeModal();
-  if (currentFolderId) clearQuizProgressRecords(currentFolderId);
+  // 방금 안내한 기록 하나만 지운다. 다른 모드·처음부터 풀기의 기록은 그대로 둔다.
+  if (pendingResumeKey) {
+    clearQuizProgressEntry(pendingResumeKey);
+    pendingResumeKey = null;
+  } else if (currentFolderId) {
+    clearQuizProgressRecords(currentFolderId);
+  }
   openQuizModeModal();
 };
 
 window.resumeQuizProgress = function () {
   const rec = pendingResumeRecord;
+  const recKey = pendingResumeKey;
   pendingResumeRecord = null;
+  pendingResumeKey = null;
   window.closeQuizResumeModal();
   if (!rec || rec.folderKey !== currentFolderId) return openQuizModeModal();
 
   const pool = currentFolderId === '⭐ 즐겨찾기' ? favoriteTargetWords() : (foldersData[currentFolderId] || []);
   const byEn = function (en) { return pool.find(function (w) { return w && w.en === en; }) || null; };
   const items = (rec.items || []).map(byEn).filter(Boolean);
-  if (!items.length) { clearQuizProgressRecords(currentFolderId); return openQuizModeModal(); }
+  if (!items.length) {
+    if (recKey) clearQuizProgressEntry(recKey);
+    else clearQuizProgressRecords(currentFolderId);
+    return openQuizModeModal();
+  }
+
+  // 선택 훈련 기록을 이어서 풀면 그 단어들로만 훈련한다(중간 저장도 같은 키로 이어진다).
+  quizSelectionEns = rec.selection ? (rec.items || []).slice() : null;
 
   quizTrack = rec.track === 'example' ? 'example' : (rec.track === 'def' ? 'def' : 'basic');
   quizDirection = rec.direction === 'en' ? 'en' : 'ko';
@@ -6334,12 +6525,13 @@ window.resumeQuizProgress = function () {
 window.chooseQuizTrack = function (track) {
   const words = collectQuizTargetWords();
   if (track === 'basic') {
-    if (words.length < 4) {
+    if (words.length < 4 && !hasQuizSelection()) {
       const filteredFav = currentFolderId === '⭐ 즐겨찾기' && favFolderFilter !== '전체';
       return alert(filteredFav
         ? '"' + favFolderFilter.split('/').pop() + '" 폴더 즐겨찾기가 ' + words.length + '개예요.\n객관식 보기를 만들려면 4개 이상 필요해요. [전체] 칩을 누르거나 단어를 더 즐겨찾기해 주세요.'
         : '객관식 보기를 만들려면 최소 4개 이상의 단어가 필요합니다.\n단어를 더 추가한 뒤 다시 시작해 주세요!');
     }
+    if (!words.length) return alert('훈련할 단어가 없어요.');
     quizTrack = 'basic';
     pendingQuizWords = words;
     pendingQuizLang = folderLang(currentFolderId);
@@ -6442,6 +6634,9 @@ function resetQuizRuntime() {
   quizForward = [];
   pendingQuizWords = null;
   quizHintOpen = false;
+  quizSelectionEns = null;
+  isWordTrainMode = false;
+  pendingResumeKey = null;
   if (ui.feedbackOverlay) {
     ui.feedbackOverlay.style.display = 'none';
     ui.feedbackOverlay.style.pointerEvents = 'none';
@@ -6995,10 +7190,20 @@ function renderCard() {
     if (ui.inputContainer) ui.inputContainer.style.display = 'none';
     if (ui.hintText) ui.hintText.style.display = 'none';
 
-    const wrongOpts = activeQuizWords
+    let wrongOpts = activeQuizWords
       .filter(function (w) { return w.en !== currentWord.en; })
       .sort(function () { return Math.random() - 0.5; })
       .slice(0, 3);
+    // 고른 단어가 4개 미만이면 보기를 폴더·다른 폴더 단어에서 채운다(질문은 고른 단어로만 낸다).
+    if (wrongOpts.length < 3) {
+      const exclude = activeQuizWords.map(function (w) { return w.en; }).concat([currentWord.en]);
+      quizDistractorPool(exclude).forEach(function (w) {
+        if (wrongOpts.length >= 3) return;
+        if (!reverse && String(w.ko) === String(currentWord.ko)) return;
+        if (reverse && w.en === currentWord.en) return;
+        wrongOpts.push(w);
+      });
+    }
     const opts = [Object.assign({}, currentWord)].concat(wrongOpts).sort(function () { return Math.random() - 0.5; });
 
     ui.optionsContainer.innerHTML = '';
