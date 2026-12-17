@@ -8465,6 +8465,7 @@ function beginFolderDrag(event, path, item) {
   };
   item.classList.add('dragging');
   document.body.classList.add('folder-dragging');
+  try { item.setPointerCapture(event.pointerId); } catch (e) { /* 구형 브라우저 */ }
   window.addEventListener('pointermove', onFolderDragMove, true);
   window.addEventListener('pointerup', endFolderDrag, true);
   window.addEventListener('pointercancel', endFolderDrag, true);
