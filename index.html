@@ -1185,6 +1185,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   z-index: 6;
 }
 .quiz-mini-right { position: relative; display: flex; align-items: center; }
+.quiz-mini-left { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
 .quiz-mini-btn {
   border: 1px solid var(--line-strong);
   background: #fff;
@@ -1690,6 +1691,123 @@ body.auth-open .app-container { visibility: hidden; }
 .entry-table.with-extras th.col-def, .entry-table.with-extras td.col-def { width: 20%; }
 .entry-table.with-extras { table-layout: fixed; min-width: 660px; }
 
+/* ── 폴더 순서 바꾸기(드래그) · 폴더 즐겨찾기 ───────────── */
+.folder-order-bar {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 8px; flex-wrap: wrap;
+}
+.folder-order-chip {
+  border: 1px solid var(--line-strong); background: #fff; color: var(--text-muted);
+  font-family: inherit; font-size: 0.71rem; font-weight: 800;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: .15s;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.folder-order-chip:hover { border-color: var(--primary-line); color: var(--primary); background: var(--primary-soft); }
+.folder-order-chip.on { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+.folder-order-hint { font-size: 0.67rem; font-weight: 700; color: var(--text-muted); margin-left: auto; }
+.folder-drag-handle {
+  flex: 0 0 auto; width: 22px; height: 30px; border: 0; background: transparent;
+  color: #cbd5e1; font-size: 0.86rem; line-height: 1; cursor: grab;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  font-family: inherit; padding: 0;
+}
+.folder-drag-handle:hover { color: var(--primary); background: var(--primary-soft); }
+.folder-drag-handle:active { cursor: grabbing; }
+.folder-item.dragging { opacity: .55; border-color: var(--primary); box-shadow: 0 16px 32px -18px rgba(11, 31, 75, .8); }
+body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.folder-fav-btn {
+  border: 0; background: transparent; cursor: pointer; font-family: inherit;
+  font-size: 0.92rem; line-height: 1; padding: 2px 0; color: #cbd5e1;
+  flex: 0 0 auto; transition: transform .15s, color .15s;
+}
+.folder-fav-btn.on { color: #f59e0b; }
+.folder-fav-btn:hover { transform: scale(1.15); }
+
+/* ── 별표 색깔 ─────────────────────────────── */
+.star-btn.on { color: #f5b301; }
+.quiz-star-btn.on { background: #fffbeb; }
+.star-palette {
+  position: fixed; z-index: 320; display: none; flex-direction: column; gap: 6px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 20px 44px -20px rgba(11, 31, 75, .6); padding: 9px 10px;
+}
+.star-palette.show { display: flex; }
+.star-palette-title { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); letter-spacing: .03em; }
+.star-palette-dots { display: flex; align-items: center; gap: 6px; }
+.star-dot {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent;
+  cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 800; color: #fff; background: #cbd5e1; font-family: inherit;
+  transition: transform .12s;
+}
+.star-dot:hover { transform: scale(1.12); }
+.star-dot.active { border-color: var(--blue-900); }
+.star-palette-clear {
+  border: 1px solid var(--line-strong); background: #f8fafc; color: var(--text-2);
+  font-family: inherit; font-size: 0.7rem; font-weight: 800; border-radius: 9px;
+  padding: 5px 8px; cursor: pointer;
+}
+.detail-star-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; }
+.detail-star-row .dsr-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); }
+.star-filter-chip { gap: 4px; }
+.star-filter-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+
+/* ── 단어 사진 ─────────────────────────────── */
+.word-thumb {
+  width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
+  border: 1px solid var(--line); background: #f8fafc; flex: 0 0 auto;
+}
+.img-picker { display: flex; align-items: center; gap: 9px; margin-top: 7px; flex-wrap: wrap; }
+.img-picker .img-pick-btn {
+  border: 1px dashed var(--primary-line); background: var(--primary-soft); color: var(--primary);
+  font-family: inherit; font-size: 0.75rem; font-weight: 800; border-radius: 10px;
+  padding: 8px 12px; cursor: pointer;
+}
+.img-picker .img-pick-btn:hover { background: #dbeafe; }
+.img-picker .img-clear-btn {
+  border: 1px solid var(--line-strong); background: #fff; color: var(--text-muted);
+  font-family: inherit; font-size: 0.72rem; font-weight: 800; border-radius: 10px;
+  padding: 8px 10px; cursor: pointer;
+}
+.img-preview { display: none; margin-top: 8px; text-align: center; }
+.img-preview.show { display: block; }
+.img-preview img {
+  max-width: 100%; max-height: 132px; border-radius: 12px; border: 1px solid var(--line);
+  object-fit: contain; background: #f8fafc;
+}
+.detail-word-image { display: none; margin: 12px auto 0; max-width: 100%; }
+.detail-word-image.show { display: block; }
+.detail-word-image img { max-width: 100%; max-height: 190px; border-radius: 14px; border: 1px solid var(--line); object-fit: contain; }
+.quiz-word-image { display: none; margin: 6px auto 2px; text-align: center; }
+.quiz-word-image.show { display: block; }
+.quiz-word-image img { max-width: 100%; max-height: 130px; border-radius: 12px; border: 1px solid var(--line); object-fit: contain; }
+
+/* ── 훈련 중 남은 단어 수 ───────────────────── */
+.quiz-mini-center { flex: 1 1 auto; display: flex; justify-content: center; }
+.quiz-remaining {
+  font-size: 0.71rem; font-weight: 700; color: #b6c0cd;
+  letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+
+/* ── 사진 인식 결과 미리보기 ────────────────── */
+.ocr-preview-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; margin-top: 8px; }
+.ocr-preview-row { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 7px; background: #fff; }
+.ocr-preview-row.off { opacity: .45; }
+.ocr-preview-row input[type="text"] {
+  flex: 1 1 0; min-width: 0; border: 1px solid var(--line-strong); border-radius: 8px;
+  padding: 6px 7px; font-family: inherit; font-size: 0.79rem; font-weight: 700; color: var(--text-main);
+}
+.ocr-preview-row .op-pos { flex: 0 0 64px; font-size: 0.74rem; }
+.ocr-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.ocr-preview-count { font-size: 0.73rem; font-weight: 800; color: var(--text-muted); }
+.ocr-preview-list + .muted { font-size: 0.7rem; line-height: 1.5; }
+
+/* ── 묶음 붙여넣기: 형식 자동 맞추기 ─────────── */
+.format-fix-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.format-fix-row .fmt-hint { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
@@ -1781,6 +1899,11 @@ body.auth-open .app-container { visibility: hidden; }
         <span id="guide-fold-icon" class="guide-fold">▼ 펼치기</span>
       </button>
       <p id="guide-text-box" class="guide-body" style="display: none;">폴더나 단어를 <b>0.6초 이상 꾹 누르면</b> 사진 앱처럼 선택 모드가 켜집니다. 여러 개를 골라 한 번에 휴지통으로 보낼 수 있어요. 폴더를 2개 이상 골라 <b>📁 폴더 이동(묶기)</b>를 누르면 새 상위 폴더나 다른 폴더 안으로 한 번에 묶어 넣을 수 있어요.<br>폴더를 만들 때 <b>유형(영어·일본어·중국어 단어 / 암기 과목)</b>을 고르면 그에 맞춰 입력 항목과 발음 언어가 바뀝니다. <b>＋ 유형</b>으로 한국사·전기기능사·스페인어처럼 <b>내 유형을 직접 만들어</b> 계속 쓸 수 있어요.<br>단어는 <b>📝 묶음 → 📋 표로 입력</b>에서 차곡차곡 적거나, <b>📷 사진</b>으로 찍어 한 번에 불러올 수 있어요.</p>
+    </div>
+
+    <div id="folder-order-bar" class="folder-order-bar">
+      <button type="button" id="btn-folder-fav-first" class="folder-order-chip" onclick="toggleFolderFavFirst()" aria-pressed="false">⭐ 즐겨찾기 폴더 먼저</button>
+      <span class="folder-order-hint">⠿ 손잡이를 끌어 순서를 바꿔요</span>
     </div>
 
     <div id="list-folders" class="folder-list"></div>
@@ -1879,7 +2002,13 @@ body.auth-open .app-container { visibility: hidden; }
 
     <main class="card quiz-card" id="quiz-card">
       <div class="quiz-mini-bar">
-        <button type="button" class="quiz-mini-btn" id="btn-prev-q" onclick="goToPrevQuestion()" disabled>◀ 이전</button>
+        <div class="quiz-mini-left">
+          <button type="button" class="quiz-mini-btn" id="btn-prev-q" onclick="goToPrevQuestion()" disabled>◀ 이전</button>
+          <button type="button" class="quiz-mini-btn" id="btn-next-q" onclick="goToNextQuestion()" disabled>다음 ▶</button>
+        </div>
+        <div class="quiz-mini-center">
+          <span id="quiz-remaining" class="quiz-remaining"></span>
+        </div>
         <div class="quiz-mini-right">
           <button type="button" class="quiz-tip-btn" id="quiz-tip-btn" onclick="toggleQuizTip(event)" title="채점 팁 보기" aria-label="채점 팁 보기" aria-expanded="false">?</button>
           <div class="quiz-tip-pop" id="quiz-tip-pop" style="display: none;"></div>
@@ -1888,7 +2017,7 @@ body.auth-open .app-container { visibility: hidden; }
 
       <div class="quiz-review-bar" id="quiz-review-bar" style="display: none;">
         <span>🔎 이전 문제를 보고 있어요</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="returnFromReview()">▶ 현재 문제로</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-review-back" onclick="returnToCurrentQuestion()">▶ 지금 문제로</button>
       </div>
 
       <div class="quiz-word-row">
@@ -1898,6 +2027,8 @@ body.auth-open .app-container { visibility: hidden; }
       </div>
 
       <div id="quiz-sub-hint" class="quiz-sub-hint"></div>
+
+      <div class="quiz-word-image" id="quiz-word-image"><img id="quiz-word-image-img" alt="단어 관련 사진"></div>
 
       <div id="quiz-example-box" class="quiz-example-box" style="display: none;">
         <p id="quiz-example-en" class="quiz-example-en"></p>
@@ -2008,6 +2139,12 @@ body.auth-open .app-container { visibility: hidden; }
             <span class="de-text" id="detail-def"></span>
           </div>
         </div>
+        <div class="detail-word-image" id="detail-word-image"><img id="detail-word-image-img" alt="단어 관련 사진"></div>
+        <div class="detail-star-row" id="detail-star-row">
+          <span class="dsr-label">⭐ 별표 색</span>
+          <span id="detail-star-dots" style="display: inline-flex; gap: 5px;"></span>
+          <button type="button" class="star-palette-clear" id="detail-star-clear" onclick="setDetailStarColor(null)">해제</button>
+        </div>
         <span id="detail-folder" class="folder-chip detail-folder-chip" style="display: none;"></span>
         <div class="modal-buttons" style="margin-top: 14px;">
           <button class="btn btn-outline" id="detail-tts-btn" onclick="speakDetailWord()">🔊 발음</button>
@@ -2043,6 +2180,15 @@ body.auth-open .app-container { visibility: hidden; }
           <div class="detail-field">
             <label for="edit-word-def">영영풀이 <span>(선택)</span></label>
             <input type="text" id="edit-word-def" class="modal-input" placeholder="예: a round fruit with red or green skin" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="detail-field">
+            <label for="edit-image-input">관련 사진 <span>(선택)</span></label>
+            <div class="img-picker">
+              <button type="button" class="img-pick-btn" onclick="pickWordImage('edit')">📷 사진 선택</button>
+              <button type="button" class="img-clear-btn" id="edit-image-clear" onclick="clearWordImage('edit')" style="display: none;">지우기</button>
+            </div>
+            <input type="file" id="edit-image-input" accept="image/*" style="display: none;" onchange="handleWordImagePick(event, 'edit')">
+            <div class="img-preview" id="edit-image-preview"><img id="edit-image-preview-img" alt="첨부 사진 미리보기"></div>
           </div>
         </div>
         <p id="edit-word-error" class="detail-error"></p>
@@ -2097,6 +2243,15 @@ body.auth-open .app-container { visibility: hidden; }
           <label for="new-def" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px; display: block;">영영풀이 <span style="font-weight: 500; color: var(--text-muted);">(선택 · 영영풀이 훈련에 쓰여요)</span></label>
           <input type="text" id="new-def" placeholder="예: a round fruit with red or green skin" class="modal-input" autocomplete="off" spellcheck="false" />
         </div>
+        <div id="new-word-image-field">
+          <label for="new-image-input" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 6px; display: block;">관련 사진 <span style="font-weight: 500; color: var(--text-muted);">(선택 · 자동으로 줄여서 저장해요)</span></label>
+          <div class="img-picker">
+            <button type="button" class="img-pick-btn" onclick="pickWordImage('new')">📷 사진 선택</button>
+            <button type="button" class="img-clear-btn" id="new-image-clear" onclick="clearWordImage('new')" style="display: none;">지우기</button>
+          </div>
+          <input type="file" id="new-image-input" accept="image/*" style="display: none;" onchange="handleWordImagePick(event, 'new')">
+          <div class="img-preview" id="new-image-preview"><img id="new-image-preview-img" alt="첨부 사진 미리보기"></div>
+        </div>
       </div>
       <div class="modal-buttons">
         <button class="btn-modal-cancel" onclick="closeAddWordModal()">취소</button>
@@ -2126,6 +2281,11 @@ body.auth-open .app-container { visibility: hidden; }
           <span class="ai-prompt-hint">사진·내용을 AI에 주면 이 폴더 형식으로 정리해 줘요</span>
         </div>
         <div id="copy-prompt-status" class="copy-status"></div>
+        <div class="format-fix-row">
+          <button type="button" class="btn btn-outline" id="btn-format-fix" onclick="autoFormatBulkText()">✨ 형식 자동 맞추기</button>
+          <span class="fmt-hint">탭·쉼표·하이픈·괄호로 붙여넣어도 한 줄씩 정리해요</span>
+        </div>
+        <div id="format-fix-status" class="copy-status"></div>
         <textarea id="copy-prompt-fallback" class="modal-textarea copy-fallback" rows="5" readonly aria-label="복사할 AI 프롬프트"></textarea>
         <textarea id="bulk-input" rows="6" placeholder="여기에 복사/붙여넣기 하세요." class="modal-textarea" style="margin-top: 10px;"></textarea>
       </div>
@@ -2187,6 +2347,27 @@ body.auth-open .app-container { visibility: hidden; }
       <div class="modal-buttons">
         <button class="btn-modal-cancel" onclick="closeBulkAddModal()">취소</button>
         <button class="btn btn-primary" id="bulk-submit-btn" style="flex:1; padding:13px;" onclick="executeBulkAdd()">대량 추가하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="ocr-preview-modal">
+    <div class="modal modal-lg">
+      <h3>📷 사진에서 읽은 단어</h3>
+      <div class="ocr-preview-head">
+        <span id="ocr-preview-count" class="ocr-preview-count">0줄</span>
+        <span style="display:flex; gap:5px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllOcrRows(true)">모두 선택</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllOcrRows(false)">모두 해제</button>
+        </span>
+      </div>
+      <div class="ocr-preview-list" id="ocr-preview-list"></div>
+      <p class="muted" style="text-align: left; margin-top: 8px; font-size: 0.71rem; line-height: 1.5; white-space: normal;">
+        잘못 읽힌 칸은 여기서 바로 고칠 수 있어요. 표에 넣지 않을 줄은 체크를 풀면 돼요.
+      </p>
+      <div class="modal-buttons">
+        <button class="btn-modal-cancel" onclick="closeOcrPreview()">취소</button>
+        <button class="btn btn-primary" id="btn-ocr-apply" style="flex:1; padding:13px;" onclick="applyOcrPreview()">표에 넣기</button>
       </div>
     </div>
   </div>
@@ -2324,6 +2505,12 @@ body.auth-open .app-container { visibility: hidden; }
 
 <div id="app-toast" class="app-toast" role="status" aria-live="polite"></div>
 
+<div id="star-palette" class="star-palette" role="dialog" aria-label="별표 색 고르기">
+  <span class="star-palette-title">별표 색</span>
+  <div class="star-palette-dots" id="star-palette-dots"></div>
+  <button type="button" class="star-palette-clear" id="star-palette-clear" onclick="pickStarColor(null)">별표 없애기</button>
+</div>
+
 <!-- Supabase JS (인증 + PostgreSQL CRUD) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <script>
@@ -2449,8 +2636,15 @@ function loadFolderMeta() {
   if (!raw) return { types: {} };
   try {
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.types || typeof parsed.types !== 'object') return { types: {} };
-    return { types: parsed.types };
+    if (!parsed || typeof parsed !== 'object') return { types: {} };
+    // 유형뿐 아니라 폴더 순서(order)·즐겨찾기(fav)·즐겨찾기 먼저 보기(favFirst)도 함께 살린다.
+    const out = { types: (parsed.types && typeof parsed.types === 'object' && !Array.isArray(parsed.types)) ? parsed.types : {} };
+    if (Array.isArray(parsed.order)) {
+      out.order = parsed.order.filter(function (p) { return typeof p === 'string' && p; });
+    }
+    if (parsed.fav && typeof parsed.fav === 'object' && !Array.isArray(parsed.fav)) out.fav = parsed.fav;
+    if (parsed.favFirst) out.favFirst = true;
+    return out;
   } catch (e) {
     return { types: {} };
   }
@@ -2607,6 +2801,7 @@ let folderCollapsedState = {};
 let currentFolderId = null;
 // 즐겨찾기 화면에서 원본 폴더별로 추려 보기 위한 필터 ('전체' 또는 폴더 경로)
 let favFolderFilter = '전체';
+let favColorFilter = '전체';
 let selectedWordsSet = new Set();
 let selectedFoldersSet = new Set();
 let isFolderEditMode = false;
@@ -2924,8 +3119,57 @@ function parseVocabLine(line, memo, allowLoose) {
 
 // 사진에서 읽은 글자 덩어리 → 표 행 목록
 //  - 앞쪽 쪽수 숫자("12 apple 사과"), 머리말·꾸밈줄, 3단어 이상 긴 영어 예문/노이즈 줄을 걸러 낸다.
+//  - 한 줄에 두 생이 붙어 읽힌 경우("apple 사과 banana 바나나")는 생마다 나눈다.
+const OCR_SKIP_WORDS = ['unit', 'units', 'lesson', 'lessons', 'chapter', 'section', 'part', 'page', 'p', 'no', 'number',
+  'word', 'words', 'vocabulary', 'meaning', 'meanings', 'test', 'review', 'date', 'name', 'class', 'grade', 'point', 'score',
+  '단어', '어휘', '뜻', '의미', '영어', '한글', '해석', '정답', '번호', '쪽', '페이지', '단원', '학년', '이름', '날짜', '점수'];
+
+function isOcrHeaderLine(raw) {
+  const tokens = String(raw || '').toLowerCase().split(/[\s:：=.\-\u2013(\[]+/).filter(function (t) { return t.length > 0; });
+  if (!tokens.length) return false;
+  return OCR_SKIP_WORDS.indexOf(tokens[0]) !== -1;
+}
+
+// OCR이 단어와 뜻 순서를 뒤집어 읽은 경우(단어가 뜻 칸에만 있는 경우) 바로잡는다.
+function fixOcrRowOrder(row) {
+  const en = String(row.en || '').trim();
+  const ko = String(row.ko || '').trim();
+  if (en) return { en: en, ko: ko, pos: row.pos || [] };
+  const m = ko.match(/^([A-Za-z][A-Za-z'’\-\s]{0,30}?)\s*[,:\-\u2013]?\s*([\uac00-\ud7a3][\s\S]*)$/);
+  if (m && /[\uac00-\ud7a3]/.test(m[2])) {
+    return { en: m[1].trim().toLowerCase(), ko: m[2].trim(), pos: row.pos || [] };
+  }
+  return { en: en, ko: ko, pos: row.pos || [] };
+}
+
+function ocrRowLooksValid(parsed, raw) {
+  if (!parsed) return false;
+  const en = String(parsed.en || '').trim();
+  const ko = String(parsed.ko || '').trim();
+  if (!en && !ko) return false;
+  if ((en + ko).replace(/\s/g, '').length < 2) return false;
+  // 표에 넣으려면 단어와 뜻이 둘 다 있어야 한다(기도 같은 한짝만 읽힌 줄은 버린다).
+  if (!en || !ko) return false;
+  if (!/[A-Za-z\u3040-\u30ff\u4e00-\u9fff]/.test(en)) return false;
+  if (/[\uac00-\ud7a3]/.test(en)) return false;
+  const enWords = en.split(/\s+/).filter(function (w) { return w.length > 0; });
+  const koreanInKo = /[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/.test(ko);
+  const englishInKo = (ko.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
+  if (!koreanInKo) return false;
+  // 예문은 마침표로 끝나고 단어가 많은 경우가 많다 → 표에 넣지 않는다.
+  if (/[.!?]$/.test(String(raw || '')) && enWords.length >= 3) return false;
+  if (enWords.length >= 3 && englishInKo >= 3) return false;
+  if (enWords.length >= 5) return false;
+  if (englishInKo >= 3) return false;
+  if (String(raw || '').length > 90) return false;
+  // “12”, “3.”처럼 쪽수만 남은 줄
+  if (/^\d{1,3}[).]?$/.test(en)) return false;
+  return true;
+}
+
 function parseOcrText(text) {
   const rows = [];
+  const seen = {};
   String(text === null || text === undefined ? '' : text).split(/\r?\n/).forEach(function (rawLine) {
     let raw = rawLine.replace(/\u00a0/g, ' ').replace(/[|¦]/g, ' ').trim();
     if (!raw) return;
@@ -2937,28 +3181,16 @@ function parseOcrText(text) {
     if (/^[A-Za-z]{1,2}$/.test(raw)) return;                               // 노이즈 글자
     if (!/[A-Za-z0-9\uac00-\ud7a3]/.test(raw)) return;
     if (/^[\d\s.,%-]+$/.test(raw)) return;                                  // 숫자만 있는 줄
+    if (isOcrHeaderLine(raw)) return;                                       // 머리말·항목 이름
 
-    const parsed = parseVocabLine(raw, false, true);
-    if (!parsed) return;
-    if (!parsed.en && !parsed.ko) return;
-    if ((parsed.en + parsed.ko).replace(/\s/g, '').length < 2) return;
-
-    const enWords = parsed.en.split(/\s+/).filter(function (w) { return w.length > 0; });
-    const koreanInKo = /[\uac00-\ud7a3\u3040-\u30ff\u4e00-\u9fff]/.test(parsed.ko);
-    const englishInKo = (parsed.ko.match(/[A-Za-z][A-Za-z'\u2019-]*/g) || []).length;
-    // 예문은 마침표로 끝나고 단어가 많은 경우가 많다 → 표에 넣지 않는다.
-    if (/[.!?]$/.test(raw) && enWords.length >= 3) return;
-    // 3단어 이상 긴 영어 줄은 뜻이 한글로 없거나 한글 몫에도 영어가 많으면 노이즈로 본다.
-    if (enWords.length >= 3 && (!koreanInKo || englishInKo >= 3)) return;
-    if (enWords.length >= 5) return;
-    // 뜻 칸에 한글이 없고 영어만 있으면(예: "climb delicious"처럼 두 칸이 붙어 읽힌 경우) 노이즈로 본다.
-    if (!koreanInKo && englishInKo >= 1 && (/[\t]|\s{2,}|[:=：]/.test(raw) || enWords.length >= 2)) return;
-    // 뜻 없이 두 단어 이상 영어만 있는 줄(예: "c d")도 노이즈
-    if (!parsed.ko && enWords.length >= 2) return;
-    if (!parsed.en && parsed.ko.length > 60) return;
-    if (!koreanInKo && enWords.length >= 3) return;
-    if (raw.length > 90) return;
-    rows.push(parsed);
+    splitPackedVocabPairs(raw).forEach(function (piece) {
+      const parsed = fixOcrRowOrder(parseVocabLine(piece, false, true) || {});
+      if (!ocrRowLooksValid(parsed, piece)) return;
+      const key = String(parsed.en).toLowerCase() + '::' + String(parsed.ko);
+      if (seen[key]) return;
+      seen[key] = 1;
+      rows.push({ en: parsed.en, ko: parsed.ko, pos: parsed.pos || [] });
+    });
   });
   return rows;
 }
@@ -3196,6 +3428,18 @@ function initApp() {
     });
   }
 
+  // 타자를 칠 때 화면이 아래로 밀려 내려가지 않게 입력창을 지킨다.
+  setupTypingScrollGuard();
+
+  // 별표 색 팝오버는 바깥을 누르면 접힌다.
+  document.addEventListener('click', function (e) {
+    const pal = document.getElementById('star-palette');
+    if (!pal || !pal.classList.contains('show')) return;
+    const t = e.target;
+    if (t && t.closest && (t.closest('#star-palette') || t.closest('.star-btn') || t.closest('.quiz-star-btn'))) return;
+    window.closeStarPalette();
+  });
+
   if (ui.entryTableBody) {
     ui.entryTableBody.addEventListener('input', function () {
       tableStatusSticky = false;
@@ -3227,6 +3471,7 @@ function initApp() {
 
   goToFolderView();
   renderFolderTypeOptions();
+  syncFolderFavSortButton();
 }
 
 // ==========================================
@@ -3412,9 +3657,7 @@ function renderFolders() {
   if (favCountEl) favCountEl.innerText = totalFav + '개';
   if (trashCountEl) trashCountEl.innerText = (foldersData["🗑️ 휴지통"] ? foldersData["🗑️ 휴지통"].length : 0) + '개';
 
-  const allFolders = Object.keys(foldersData)
-    .filter(function (f) { return f !== "🗑️ 휴지통" && f !== "⭐ 즐겨찾기"; })
-    .sort();
+  const allFolders = orderedFolderPaths();
 
   // 헤더 상태 (일반 모드 ↔ 선택 모드)
   if (isFolderEditMode) {
@@ -3430,6 +3673,8 @@ function renderFolders() {
     ui.folderCountPill.style.display = 'inline-block';
     ui.folderCountPill.innerText = allFolders.length + ' folders';
   }
+
+  syncFolderFavSortButton();
 
   const folderSelectBtn = document.getElementById('btn-folder-select');
   if (folderSelectBtn) {
@@ -3480,6 +3725,8 @@ function renderFolders() {
 
     const div = document.createElement('div');
     div.className = 'folder-item' + (isFolderEditMode ? ' editing' : '') + (isSelected ? ' selected' : '');
+    div.setAttribute('data-folder-path', folderName);
+    div.setAttribute('data-parent', folderName.lastIndexOf('/') === -1 ? '' : folderName.slice(0, folderName.lastIndexOf('/')));
     if (depth > 0) {
       div.classList.add('nested');
       div.style.marginLeft = (depth * 14) + 'px';
@@ -3576,12 +3823,21 @@ function renderFolders() {
       ? '<input type="checkbox" class="custom-checkbox folder-checkbox" ' + (isSelected ? 'checked' : '') + ' aria-label="폴더 선택" />'
       : '';
 
+    // 드래그 손잡이(⠿)는 선택 모드에서는 숨긴다. 즐겨찾기 별은 항상 눌러 둘 수 있다.
+    const dragHandleHTML = isFolderEditMode
+      ? ''
+      : '<button type="button" class="folder-drag-handle" title="끌어서 순서 바꾸기" aria-label="' + escapeHTML(displayName) + ' 폴더 순서 바꾸기">⠿</button>';
+    const isFavFolder = isFolderFavorite(folderName);
+    const favBtnHTML = '<button type="button" class="folder-fav-btn' + (isFavFolder ? ' on' : '') + '" title="폴더 즐겨찾기" aria-label="' + escapeHTML(displayName) + ' 폴더 즐겨찾기" aria-pressed="' + (isFavFolder ? 'true' : 'false') + '">' + (isFavFolder ? '★' : '☆') + '</button>';
+
     div.innerHTML =
       '<div class="folder-row">' +
+        dragHandleHTML +
         checkboxHTML +
         toggleBtnHTML +
         '<div class="folder-info">' +
           '<div class="folder-title">' +
+            favBtnHTML +
             '<span class="folder-name">' + getTypeEmoji(folderName) + ' ' + escapeHTML(displayName) + '</span>' +
             (!isFolderEditMode
               ? '<span class="folder-actions">' +
@@ -3599,6 +3855,18 @@ function renderFolders() {
       foldBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         window.toggleFolderCollapse(e, folderName);
+      });
+    }
+    const dragHandle = div.querySelector('.folder-drag-handle');
+    if (dragHandle) {
+      dragHandle.addEventListener('pointerdown', function (e) { beginFolderDrag(e, folderName, div); });
+      dragHandle.addEventListener('click', function (e) { e.stopPropagation(); });
+    }
+    const favBtn = div.querySelector('.folder-fav-btn');
+    if (favBtn) {
+      favBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        window.toggleFolderFavorite(folderName);
       });
     }
     const checkbox = div.querySelector('.folder-checkbox');
@@ -3919,6 +4187,8 @@ window.executeFolderMove = function () {
     });
   }
   moved.forEach(function (item) { cloudHandleFolderRename(item.from, item.to); });
+  // 폴더 순서·즐겨찾기 표시도 새 경로를 따라가게 한다.
+  Object.keys(pathMap).forEach(function (from) { remapFolderMetaPaths(from, pathMap[from]); });
 
   saveToLocalStorage();
   saveFolderMeta();
@@ -3983,6 +4253,9 @@ window.executeRenameFolder = function () {
     else updatedTypes[k] = folderMeta.types[k];
   });
   folderMeta.types = updatedTypes;
+
+  // 폴더 순서·즐겨찾기 표시도 새 이름을 따라가게 한다.
+  remapFolderMetaPaths(folderToRename, newPath);
 
   cloudHandleFolderRename(folderToRename, newPath);
 
@@ -4414,8 +4687,15 @@ window.goToFolderView = function () {
 window.toggleCurrentWordStar = function () {
   if (!currentWord) return;
   const live = resolveLiveWord(currentWord);
-  live.isFavorite = !live.isFavorite;
+  if (live.isFavorite) {
+    live.isFavorite = false;
+    delete live.star_color;
+  } else {
+    live.isFavorite = true;
+    live.star_color = STAR_COLORS[live.star_color] ? live.star_color : lastStarColor;
+  }
   currentWord.isFavorite = live.isFavorite;
+  currentWord.star_color = live.star_color;
   saveToLocalStorage();
   updateQuizStarIcon();
 };
@@ -4425,21 +4705,28 @@ window.toggleFlashcardWordStar = function () {
   const item = flashcardList[flashcardIndex];
   if (!item) return;
   const live = resolveLiveWord(item);
-  live.isFavorite = !live.isFavorite;
+  if (live.isFavorite) {
+    live.isFavorite = false;
+    delete live.star_color;
+  } else {
+    live.isFavorite = true;
+    live.star_color = STAR_COLORS[live.star_color] ? live.star_color : lastStarColor;
+  }
   item.isFavorite = live.isFavorite;
+  item.star_color = live.star_color;
   saveToLocalStorage();
   updateFlashcardStarIcon();
 };
 
 function updateQuizStarIcon() {
   if (!ui.quizStarBtn) return;
-  ui.quizStarBtn.innerHTML = (currentWord && currentWord.isFavorite) ? '⭐' : '☆';
+  paintStarButton(ui.quizStarBtn, currentWord);
 }
 
 function updateFlashcardStarIcon() {
   if (!ui.fcStarBtn) return;
   const item = flashcardList[flashcardIndex];
-  ui.fcStarBtn.innerHTML = (item && item.isFavorite) ? '⭐' : '☆';
+  paintStarButton(ui.fcStarBtn, item);
 }
 
 function updateWordEditUI() {
@@ -4609,7 +4896,7 @@ function openFolder(folderName) {
   if (!foldersData[folderName] && folderName !== "⭐ 즐겨찾기" && folderName !== "🗑️ 휴지통") return;
 
   currentFolderId = folderName;
-  if (folderName === "⭐ 즐겨찾기") favFolderFilter = '전체';
+  if (folderName === "⭐ 즐겨찾기") { favFolderFilter = '전체'; favColorFilter = '전체'; }
   ui.folderTitle.innerText = folderName === "⭐ 즐겨찾기" ? "⭐ 즐겨찾기 폴더" : folderName.replace(/\//g, ' > ');
 
   ui.folderView.style.display = 'none';
@@ -4699,6 +4986,28 @@ function renderFavFilterBar(names, allFav) {
     const count = allFav.filter(function (w) { return w.currentFolder === name; }).length;
     bar.appendChild(makeChip('📁 ' + name.split('/').pop(), name, count));
   });
+
+  // 별표 색으로도 걸러 볼 수 있게 색 칩을 붙인다(실제로 쓰인 색만).
+  const usedColors = STAR_COLOR_KEYS.filter(function (key) {
+    return allFav.some(function (w) { return w.isFavorite && wordStarColor(w) === key; });
+  });
+  if (usedColors.length) {
+    usedColors.forEach(function (key) {
+      const count = allFav.filter(function (w) { return w.isFavorite && wordStarColor(w) === key; }).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fav-chip star-filter-chip' + (favColorFilter === key ? ' active' : '');
+      btn.setAttribute('aria-pressed', favColorFilter === key ? 'true' : 'false');
+      btn.setAttribute('data-star-filter', key);
+      btn.innerHTML = '<span class="star-filter-dot" style="background:' + STAR_COLORS[key].color + '"></span>' +
+        escapeHTML(STAR_COLORS[key].label) + '<span class="fav-chip-count">' + count + '</span>';
+      btn.addEventListener('click', function () {
+        favColorFilter = favColorFilter === key ? '전체' : key;
+        renderManageList(ui.inputSearch ? ui.inputSearch.value.toLowerCase().trim() : '');
+      });
+      bar.appendChild(btn);
+    });
+  }
 }
 
 function hideFavFilterBar() {
@@ -4725,6 +5034,9 @@ function renderManageList(filterText) {
     currentWords = favFolderFilter === '전체'
       ? allFav.slice()
       : allFav.filter(function (w) { return w.currentFolder === favFolderFilter; });
+    if (favColorFilter !== '전체') {
+      currentWords = currentWords.filter(function (w) { return w.isFavorite && wordStarColor(w) === favColorFilter; });
+    }
     currentWords.sort(function (a, b) { return a.en.localeCompare(b.en); });
     renderFavFilterBar(names, allFav);
   } else if (currentFolderId === "🗑️ 휴지통") {
@@ -4783,17 +5095,23 @@ function renderManageList(filterText) {
     const starBtn = document.createElement('button');
     starBtn.type = 'button';
     starBtn.className = 'star-btn';
-    starBtn.title = '즐겨찾기';
-    starBtn.innerHTML = item.isFavorite ? '⭐' : '☆';
-    starBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      // 즐겨찾기 화면의 단어는 복사본이라, 원본 폴더의 단어를 찾아 바꿔야 실제로 반영된다.
-      const live = currentFolderId === "⭐ 즐겨찾기" ? resolveLiveWord(item) : item;
-      live.isFavorite = !live.isFavorite;
-      saveToLocalStorage();
-      renderManageList(ui.inputSearch.value.toLowerCase());
+    starBtn.setAttribute('data-star-en', item.en);
+    paintStarButton(starBtn, item);
+    // 즐겨찾기 화면의 단어는 복사본이라, 원본 폴더의 단어를 찾아 바꿔야 실제로 반영된다.
+    bindStarButton(starBtn, function () {
+      return currentFolderId === '⭐ 즐겨찾기' ? liveWordRef(item, item.currentFolder) : { folder: currentFolderId, word: item };
     });
     wrapper.appendChild(starBtn);
+
+    const thumbSrc = getWordImage(item);
+    if (thumbSrc) {
+      const thumb = document.createElement('img');
+      thumb.className = 'word-thumb';
+      thumb.src = thumbSrc;
+      thumb.alt = item.en + ' 사진';
+      thumb.loading = 'lazy';
+      wrapper.appendChild(thumb);
+    }
 
     const textSpan = document.createElement('div');
     textSpan.className = 'word-text';
@@ -4883,7 +5201,9 @@ function renderManageList(filterText) {
     // 길게 눌러 선택 모드 (단어)
     let pressTimer = null;
 
-    const startWordPress = function () {
+    const startWordPress = function (e) {
+      // 별표·발음 같은 줄 안의 버튼을 길게 누를 때는 선택 모드로 들어가지 않는다.
+      if (e && e.target && e.target.closest && e.target.closest('button, input')) return;
       if (isWordEditMode || isWordTrainMode) return;
       if (currentFolderId === "🗑️ 휴지통" || currentFolderId === "⭐ 즐겨찾기") return;
       wordLongPressFired = false;
@@ -5127,6 +5447,7 @@ window.closeAddWordModal = function () {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  setPendingWordImage('new', '');
 };
 
 window.addNewWord = function () {
@@ -5152,11 +5473,13 @@ window.addNewWord = function () {
     isFavorite: false,
     example_sentence: cleanText(getValueOf('new-example')),
     example_ko: cleanText(getValueOf('new-example-ko')),
-    eng_def: cleanText(getValueOf('new-def'))
+    eng_def: cleanText(getValueOf('new-def')),
+    image_url: pendingWordImage.new || ''
   });
   // 비어 있는 선택 칸은 저장하지 않는다.
   const added = foldersData[currentFolderId][foldersData[currentFolderId].length - 1];
   EXTRA_FIELDS.forEach(function (f) { if (!added[f]) delete added[f]; });
+  if (!added.image_url) delete added.image_url;
   selectedWordsSet.add(en);
   saveToLocalStorage();
   window.closeAddWordModal();
@@ -5583,9 +5906,8 @@ window.handleVocabPhoto = function (event) {
         setTableStatus('😥 사진에서 단어를 찾지 못했어요. 밝은 곳에서 글자가 크게 보이도록 다시 찍거나 표에 직접 적어 주세요.', 'err');
         return;
       }
-      appendRowsToTable(parsed);
-      setTableStatus('✅ ' + parsed.length + '줄을 표에 채웠어요. 잘못 읽힌 칸만 고친 뒤 [표 내용 전체 추가]를 눌러 주세요.', 'ok', true);
-      saveTableDraft(false);
+      openOcrPreview(parsed);
+      setTableStatus('🔍 ' + parsed.length + '줄을 읽었어요. 미리보기에서 확인한 뒤 [표에 넣기]를 눌러 주세요.', 'ok', true);
     })
     .catch(function () {
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -6195,6 +6517,21 @@ function renderDetailContent(item, folderName) {
   if (defEl) defEl.innerText = def;
   if (extrasBox) extrasBox.style.display = (ex || exKo || def) ? 'block' : 'none';
 
+  // 단어에 붙인 사진
+  const imgBox = document.getElementById('detail-word-image');
+  const imgEl = document.getElementById('detail-word-image-img');
+  const imgSrc = getWordImage(item);
+  if (imgBox && imgEl) {
+    if (imgSrc) {
+      imgEl.src = imgSrc;
+      imgBox.classList.add('show');
+    } else {
+      imgEl.removeAttribute('src');
+      imgBox.classList.remove('show');
+    }
+  }
+  renderDetailStarRow();
+
   const folderEl = document.getElementById('detail-folder');
   const openFolderBtn = document.getElementById('detail-open-folder');
   if (folderEl) {
@@ -6286,6 +6623,7 @@ window.startWordEdit = function () {
   if (exEl) exEl.value = getWordExample(detailItem);
   if (exKoEl) exKoEl.value = getWordExampleKo(detailItem);
   if (defEl) defEl.value = getWordDef(detailItem);
+  setPendingWordImage('edit', getWordImage(detailItem));
 
   const view = document.getElementById('detail-view');
   const edit = document.getElementById('detail-edit');
@@ -6326,6 +6664,8 @@ window.saveWordEdit = function () {
   ref.word.en = newEn;
   ref.word.ko = newKo.replace(/\s{2,}/g, ' ');
   ref.word.pos = parsePosInput(posEl ? posEl.value : '');
+  ref.word.image_url = pendingWordImage.edit || '';
+  if (!ref.word.image_url) delete ref.word.image_url;
   if (memo) {
     setWordExtras(ref.word, {});
   } else {
@@ -6999,6 +7339,8 @@ function resetQuizRuntime() {
   quizSelectionEns = null;
   isWordTrainMode = false;
   pendingResumeKey = null;
+  updateQuizRemaining();
+  renderQuizWordImage(null);
   if (ui.feedbackOverlay) {
     ui.feedbackOverlay.style.display = 'none';
     ui.feedbackOverlay.style.pointerEvents = 'none';
@@ -7371,6 +7713,8 @@ function renderTrackCard() {
 
   updateQuizStarIcon();
   updatePrevButton();
+  updateQuizRemaining();
+  renderQuizWordImage(w);
 
   if (currentStage === 3) {
     if (ui.optionsContainer) { ui.optionsContainer.style.display = 'none'; ui.optionsContainer.innerHTML = ''; }
@@ -7419,11 +7763,14 @@ function checkTrackAnswer(isCorrect) {
   });
 }
 
-// ── 직전 문제로 돌아가기 ──
+// ── 직전 문제로 돌아가기 / 다시 앞으로 ──
+//  quizHistory: 지나온 문제(뒤로 갈 때 꺼낸다)
+//  quizForward: 되돌아온 길. 마지막 칸이 '한 칸 앞', 첫 칸이 '지금 풀던 문제'다.
 function updatePrevButton() {
-  const btn = document.getElementById('btn-prev-q');
-  if (!btn) return;
-  btn.disabled = quizHistory.length === 0;
+  const prev = document.getElementById('btn-prev-q');
+  if (prev) prev.disabled = quizHistory.length === 0;
+  const next = document.getElementById('btn-next-q');
+  if (next) next.disabled = !quizReview;
 }
 
 function updateReviewUI() {
@@ -7431,37 +7778,65 @@ function updateReviewUI() {
   if (bar) bar.style.display = quizReview ? 'flex' : 'none';
 }
 
+// 한 칸 뒤로
 window.goToPrevQuestion = function () {
   if (!quizHistory.length) return;
   closeQuizTip();
-  if (quizReview) {
-    quizForward.push({ word: quizReview.word, stage: quizReview.stage });
-  } else {
-    quizForward = [{ word: currentWord, stage: currentStage }];
-  }
+  const snapshot = { word: currentWord, stage: currentStage };
+  if (!quizReview) quizForward = [snapshot];
+  else quizForward.push(snapshot);
   quizReview = quizHistory.pop();
   currentWord = quizReview.word;
   currentStage = quizReview.stage;
   renderReviewCard();
 };
 
-window.returnFromReview = function () {
+// 한 칸 앞으로(되돌아온 길을 다시 따라간다)
+window.goToNextQuestion = function () {
   if (!quizReview) return;
+  closeQuizTip();
   const next = quizForward.pop();
+  if (!next) {
+    quizReview = null;
+    renderCard();
+    return;
+  }
   if (quizForward.length > 0) {
     quizReview = next;
-    currentWord = quizReview.word;
-    currentStage = quizReview.stage;
+    currentWord = next.word;
+    currentStage = next.stage;
     renderReviewCard();
   } else {
+    // 마지막 칸 = 원래 풀던 문제
     quizReview = null;
-    if (next) {
-      currentWord = next.word;
-      currentStage = next.stage;
-    }
+    currentWord = next.word;
+    currentStage = next.stage;
     renderCard();
   }
 };
+
+// 버튼 한 번에 '지금 풀던 문제'로 돌아간다(몇 칸을 거슬러 왔든 상관없이).
+window.returnToCurrentQuestion = function () {
+  if (!quizReview) return;
+  closeQuizTip();
+  const live = quizForward.length ? quizForward[0] : null;
+  // 거쳐 온 복습 화면들을 다시 '지나온 문제'로 되돌려, 다음에 ◀ 이전이 한 칸씩 동작하게 한다.
+  const visited = quizForward.slice(1).reverse();
+  visited.forEach(function (step) {
+    if (!step || !step.word) return;
+    quizHistory.push({ word: step.word, stage: step.stage });
+  });
+  quizForward = [];
+  quizReview = null;
+  if (live) {
+    currentWord = live.word;
+    currentStage = live.stage;
+  }
+  renderCard();
+};
+
+// 예전 이름(▶ 현재 문제로) 호출도 한 칸 앞으로가 아니라 지금 문제로 돌아가게 맞춰 둔다.
+window.returnFromReview = function () { window.returnToCurrentQuestion(); };
 
 function renderReviewCard() {
   if (!quizReview) return;
@@ -7500,6 +7875,8 @@ function renderReviewCard() {
   updateQuizStarIcon();
   updateReviewUI();
   updatePrevButton();
+  updateQuizRemaining();
+  renderQuizWordImage(word);
 }
 
 function renderCard() {
@@ -7529,6 +7906,8 @@ function renderCard() {
 
   updateQuizStarIcon();
   updatePrevButton();
+  updateQuizRemaining();
+  renderQuizWordImage(currentWord);
 
   const showPos = !(reverse && currentStage === 3);
   if (ui.quizPosContainer) {
@@ -7747,52 +8126,104 @@ window.submitInputAnswer = function () {
   checkAnswer(matchData.isCorrect, matchData);
 };
 
-function checkMatch(userInput, dbKo) {
-  if (!userInput || !dbKo) return false;
-  const cleanDb = dbKo.replace(/\(.*?\)/g, '').trim();
-  const cleanUser = userInput.replace(/\(.*?\)/g, '').trim();
-  const dbMeanings = cleanDb.split(/[,/\s]+/).filter(function (s) { return s.length > 0; });
-  const userMeanings = cleanUser.split(/[,/\s]+/).filter(function (s) { return s.length > 0; });
-  for (let i = 0; i < userMeanings.length; i++) {
-    if (dbMeanings.indexOf(userMeanings[i]) !== -1) return true;
+// ── 한글 뜻 채점 ───────────────────────────────
+// 「侰에」처럼 앞글자·조사만 적어도 정답이 되던 느슨한 부분 일치를 없댔다.
+//  - 쉼표·빗줄기로 나뉜 뜻 덩어리 중 하나와 '실제로 같은 뜻'이어야 정답
+//  - 1글자 짧은 낱말(에·를·가…)은 그것만으로는 정답이 되지 않는다
+//    (단, DB 뜻 자체가 1글자 한 낱말인 경우는 그대로 인정)
+//  - 2글자 이상이면 '사과나무'↔'사과'처럼 앞/뒤에 붙는 형태도 인정
+function normalizeKoMeaning(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/[~～〜]/g, ' ')
+    .replace(/[·・;；:：]/g, ',')
+    .replace(/[\[\]{}()<>]/g, ' ')
+    .replace(/["'“”‘’`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function koMeaningChunks(text) {
+  return normalizeKoMeaning(text)
+    .split(/[,/]+/)
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return s.length > 0; });
+}
+
+function koChunkMatches(userChunk, dbChunk) {
+  const u = String(userChunk || '').trim();
+  const d = String(dbChunk || '').trim();
+  if (!u || !d) return false;
+  const uFlat = u.replace(/\s+/g, '');
+  const dFlat = d.replace(/\s+/g, '');
+  if (uFlat === dFlat) return true;
+
+  const dBits = d.split(/\s+/).filter(function (s) { return s.length > 0; });
+  const uBits = u.split(/\s+/).filter(function (s) { return s.length > 0; });
+  // 1글자 낱말('에', '를')만으로는 다른 낱말의 일부가 되지 못한다.
+  if (uBits.length === 1 && uBits[0].length < 2) {
+    return dBits.length === 1 && dBits[0] === uBits[0];
   }
-  return cleanDb.replace(/\s+/g, '') === cleanUser.replace(/\s+/g, '');
+  if (dBits.length === 1) {
+    // DB 뜻이 한 낱말이면: 사용자가 여러 낱말을 쓴 경우는 '같은 뜻'이 아니다.
+    return uBits.length === 1 && uBits[0] === dBits[0];
+  }
+  if (uBits.length === 1) {
+    return dBits.indexOf(uBits[0]) !== -1 && uBits[0].length >= 2;
+  }
+  // 사용자도 여러 낱말: 모든 낱말이 DB 낱말 중 하나와 맞아야 한다.
+  return uBits.every(function (uBit) {
+    return dBits.some(function (dBit) {
+      if (dBit === uBit) return true;
+      if (uBit.length >= 2 && uBit.length >= dBit.length && dBit.length >= 2 && uBit.indexOf(dBit) !== -1) return true;
+      return false;
+    });
+  });
+}
+
+function checkMatch(userInput, dbKo) {
+  return getMatchResult(userInput, dbKo).isCorrect;
 }
 
 // 오답을 엄격하게 잡는 채점
 function getMatchResult(userInput, dbKo) {
-  if (!userInput || !dbKo) return { isCorrect: false, otherMeanings: [], wrongTypedWords: [], allMeanings: [], hasPartialMatch: false };
+  const empty = { isCorrect: false, otherMeanings: [], wrongTypedWords: [], allMeanings: [], hasPartialMatch: false };
+  if (!userInput || !dbKo) return empty;
 
-  const cleanDb = dbKo.replace(/\(.*?\)/g, '').trim();
-  const cleanUser = userInput.replace(/\(.*?\)/g, '').trim();
-  const dbChunks = cleanDb.split(/[,/]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
-  const userWords = cleanUser.split(/[,/\s]+/).filter(function (s) { return s.length > 0; });
-
-  let isCorrect = false;
-  const matchedChunks = new Set();
-  let wrongTypedWords = [];
-
-  userWords.forEach(function (uWord) {
-    let matched = false;
-    dbChunks.forEach(function (chunk) {
-      if (chunk.indexOf(uWord) !== -1) {
-        matched = true;
-        matchedChunks.add(chunk);
-      }
-    });
-    if (!matched) wrongTypedWords.push(uWord);
-  });
-
-  if (cleanDb.replace(/\s+/g, '') === cleanUser.replace(/\s+/g, '')) {
-    isCorrect = true;
-    dbChunks.forEach(function (c) { matchedChunks.add(c); });
-    wrongTypedWords = [];
-  } else {
-    if (wrongTypedWords.length > 0) isCorrect = false;
-    else if (matchedChunks.size > 0) isCorrect = true;
-    else isCorrect = false;
+  const dbChunks = koMeaningChunks(dbKo);
+  const userChunks = koMeaningChunks(userInput);
+  if (!dbChunks.length || !userChunks.length) {
+    return Object.assign({}, empty, { allMeanings: dbChunks });
   }
 
+  const matchedChunks = new Set();
+  const wrongTypedWords = [];
+
+  userChunks.forEach(function (uChunk) {
+    // 1) 사용자가 적은 덩어리 전체가 한 뜻과 맞는 경우
+    const hit = dbChunks.find(function (dChunk) { return koChunkMatches(uChunk, dChunk); });
+    if (hit) {
+      matchedChunks.add(hit);
+      return;
+    }
+    // 2) '뜻 능금'처럼 뜻을 공백으로 이어 적은 경우: 낱말마다 다른 뜻과 맞으면 인정
+    const bits = uChunk.split(/\s+/).filter(function (s) { return s.length > 0; });
+    if (bits.length > 1) {
+      const hits = [];
+      let allOk = true;
+      bits.forEach(function (bit) {
+        const dB = dbChunks.find(function (dChunk) { return koChunkMatches(bit, dChunk); });
+        if (dB) hits.push(dB); else allOk = false;
+      });
+      if (allOk) {
+        hits.forEach(function (h) { matchedChunks.add(h); });
+        return;
+      }
+    }
+    wrongTypedWords.push(uChunk);
+  });
+
+  const isCorrect = matchedChunks.size > 0 && wrongTypedWords.length === 0;
   const otherMeanings = dbChunks.filter(function (c) { return !matchedChunks.has(c); });
 
   return {
@@ -7830,6 +8261,754 @@ function getSingleChosung(word) {
     else result += word.charAt(i);
   }
   return result;
+}
+
+// ==========================================
+// 0-3. 폴더 순서·즐겨찾기, 별표 색, 단어 사진, 형식 정리, 사진 인식 미리보기
+// ==========================================
+
+// ── (1) 폴더 순서 바꾸기 · 폴더 즐겨찾기 ─────────────────────
+// 폴더 순서와 즐겨찾기는 folderMeta(order·fav)에 담아 이 기기에 저장하고,
+// Supabase folders 테이블에 sort_order / is_favorite 칸이 있으면 서버에도 함께 올린다.
+function folderFavMap() {
+  if (!folderMeta.fav || typeof folderMeta.fav !== 'object' || Array.isArray(folderMeta.fav)) folderMeta.fav = {};
+  return folderMeta.fav;
+}
+
+function folderOrderList() {
+  if (!Array.isArray(folderMeta.order)) folderMeta.order = [];
+  return folderMeta.order;
+}
+
+function isFolderFavorite(path) { return !!folderFavMap()[path]; }
+
+// 부모 → 자식 목록. 하위 폴더는 '/'-경로로 구분한다.
+function folderChildMap() {
+  const map = { '': [] };
+  Object.keys(foldersData).forEach(function (path) {
+    if (isVirtualFolderName(path)) return;
+    const cut = path.lastIndexOf('/');
+    const parent = cut === -1 ? '' : path.slice(0, cut);
+    if (!map[parent]) map[parent] = [];
+    map[parent].push(path);
+  });
+  return map;
+}
+
+function flattenFolderTree(childMap) {
+  const out = [];
+  const walk = function (parent) {
+    (childMap[parent] || []).forEach(function (k) { out.push(k); walk(k); });
+  };
+  walk('');
+  return out;
+}
+
+// 화면에 보여 줄 순서(상위 → 하위). 즐겨찾기 먼저 보기(favFirst)를 켜면 같은 단계 안에서 즐겨찾기가 앞선다.
+function orderedFolderPaths() {
+  const map = folderChildMap();
+  const order = folderOrderList();
+  const indexOf = {};
+  order.forEach(function (p, i) { if (indexOf[p] === undefined) indexOf[p] = i; });
+  const favFirst = !!folderMeta.favFirst;
+  const sortSiblings = function (a, b) {
+    if (favFirst) {
+      const fa = isFolderFavorite(a) ? 0 : 1;
+      const fb = isFolderFavorite(b) ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+    }
+    const ia = indexOf[a] === undefined ? Number.MAX_SAFE_INTEGER : indexOf[a];
+    const ib = indexOf[b] === undefined ? Number.MAX_SAFE_INTEGER : indexOf[b];
+    if (ia !== ib) return ia - ib;
+    return a.localeCompare(b);
+  };
+  const sorted = { '': [] };
+  Object.keys(map).forEach(function (parent) {
+    sorted[parent] = map[parent].slice().sort(sortSiblings);
+  });
+  const out = flattenFolderTree(sorted);
+  // 부모를 찾지 못한 폴더(경로가 어긋난 경우)도 빠뜨리지 않는다.
+  Object.keys(map).forEach(function (parent) {
+    map[parent].forEach(function (p) { if (out.indexOf(p) === -1) out.push(p); });
+  });
+  return out;
+}
+
+function saveFoldersOrder(paths) {
+  folderMeta.order = (paths || []).filter(function (p) { return !!p && !isVirtualFolderName(p); });
+  saveFolderMeta();
+}
+
+// 한 단계(같은 부모)의 순서만 바뀌었을 때: 트리 전체를 다시 훑어 순번을 매긴다.
+function applySiblingOrder(parent, siblingPaths) {
+  const map = folderChildMap();
+  const current = map[parent] || [];
+  const nextSiblings = [];
+  (siblingPaths || []).forEach(function (p) {
+    if (current.indexOf(p) !== -1 && nextSiblings.indexOf(p) === -1) nextSiblings.push(p);
+  });
+  // 화면에 없던(접혀 있던) 형제는 뒤에 붙여 순서를 잃지 않게 한다.
+  current.forEach(function (p) { if (nextSiblings.indexOf(p) === -1) nextSiblings.push(p); });
+  map[parent] = nextSiblings;
+  saveFoldersOrder(flattenFolderTree(map));
+}
+
+window.toggleFolderFavorite = function (path) {
+  if (!path || isVirtualFolderName(path)) return;
+  const fav = folderFavMap();
+  if (fav[path]) delete fav[path]; else fav[path] = true;
+  saveFolderMeta();
+  renderFolders();
+  showToast(fav[path] ? '★ ' + path.split('/').pop() + ' 폴더를 즐겨찾기에 모았어요' : '☆ 즐겨찾기에서 뺐어요');
+};
+
+window.toggleFolderFavFirst = function () {
+  folderMeta.favFirst = !folderMeta.favFirst;
+  saveFolderMeta();
+  renderFolders();
+  showToast(folderMeta.favFirst ? '★ 즐겨찾기 폴더를 위로 모았어요' : '폴더를 직접 정한 순서대로 보여 줘요');
+};
+
+function syncFolderFavSortButton() {
+  const btn = document.getElementById('btn-folder-fav-first');
+  if (!btn) return;
+  const on = !!folderMeta.favFirst;
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.innerText = on ? '★ 즐겨찾기 폴더 먼저 · 켜짐' : '☆ 즐겨찾기 폴더 먼저';
+}
+
+// 폴더 이름이 바뀌거나 묶여서 경로가 움직이면 순서·즐겨찾기 표시도 함께 옮긴다.
+function remapFolderMetaPaths(oldPath, newPath) {
+  if (!oldPath || oldPath === newPath) return;
+  const swap = function (p) {
+    if (p === oldPath) return newPath;
+    if (p.indexOf(oldPath + '/') === 0) return newPath + p.slice(oldPath.length);
+    return p;
+  };
+  const nextOrder = [];
+  folderOrderList().forEach(function (p) {
+    const n = swap(p);
+    if (n && nextOrder.indexOf(n) === -1) nextOrder.push(n);
+  });
+  folderMeta.order = nextOrder;
+  const fav = folderFavMap();
+  const nextFav = {};
+  Object.keys(fav).forEach(function (p) {
+    const n = swap(p);
+    if (!nextFav[n]) nextFav[n] = fav[p];
+  });
+  folderMeta.fav = nextFav;
+  saveFolderMeta();
+}
+
+// ── 폴더 드래그(마우스·터치·펜 공통) ──
+// 손잡이(⠿)를 끌면 같은 단계의 형제 폴더끼리 순서를 바꾼다. 길게 눌러 선택하는
+// 기존 동작과 부딪히지 않도록 손잡이에서 시작한 끌기만 처리한다.
+let folderDrag = null;
+
+function folderDragSiblings(parent) {
+  return Array.prototype.slice.call(ui.listFolders.querySelectorAll('.folder-item'))
+    .filter(function (el) {
+      return (el.getAttribute('data-parent') || '') === parent && el !== (folderDrag && folderDrag.item);
+    });
+}
+
+function onFolderDragMove(event) {
+  if (!folderDrag) return;
+  if (event.cancelable) event.preventDefault();
+  if (Math.abs(event.clientY - folderDrag.startY) > 3 || Math.abs(event.clientX - folderDrag.startX) > 3) folderDrag.moved = true;
+  const siblings = folderDragSiblings(folderDrag.parent);
+  let before = null;
+  for (let i = 0; i < siblings.length; i++) {
+    const box = siblings[i].getBoundingClientRect();
+    if (event.clientY < box.top + box.height / 2) { before = siblings[i]; break; }
+  }
+  if (before) {
+    before.parentNode.insertBefore(folderDrag.item, before);
+  } else if (siblings.length) {
+    const last = siblings[siblings.length - 1];
+    last.parentNode.insertBefore(folderDrag.item, last.nextSibling);
+  }
+}
+
+function endFolderDrag() {
+  if (!folderDrag) return;
+  const drag = folderDrag;
+  folderDrag = null;
+  window.removeEventListener('pointermove', onFolderDragMove, true);
+  window.removeEventListener('pointerup', endFolderDrag, true);
+  window.removeEventListener('pointercancel', endFolderDrag, true);
+  if (drag.item) drag.item.classList.remove('dragging');
+  document.body.classList.remove('folder-dragging');
+  if (!drag.moved) return;
+  const siblingOrder = Array.prototype.slice.call(ui.listFolders.querySelectorAll('.folder-item'))
+    .filter(function (el) { return (el.getAttribute('data-parent') || '') === drag.parent; })
+    .map(function (el) { return el.getAttribute('data-folder-path'); });
+  applySiblingOrder(drag.parent, siblingOrder);
+  renderFolders();
+  showToast('↕️ 폴더 순서를 바꿨어요');
+}
+
+function beginFolderDrag(event, path, item) {
+  if (isFolderEditMode || folderDrag) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const cut = path.lastIndexOf('/');
+  folderDrag = {
+    path: path,
+    parent: cut === -1 ? '' : path.slice(0, cut),
+    item: item,
+    startY: event.clientY,
+    startX: event.clientX,
+    moved: false
+  };
+  item.classList.add('dragging');
+  document.body.classList.add('folder-dragging');
+  window.addEventListener('pointermove', onFolderDragMove, true);
+  window.addEventListener('pointerup', endFolderDrag, true);
+  window.addEventListener('pointercancel', endFolderDrag, true);
+}
+
+// ── (2) 별표 색깔 ────────────────────────────────
+const STAR_COLORS = {
+  yellow: { label: '노랑', color: '#f5b301' },
+  red: { label: '빨강', color: '#ef4444' },
+  blue: { label: '파랑', color: '#2563eb' },
+  green: { label: '초록', color: '#10b981' },
+  purple: { label: '보라', color: '#8b5cf6' }
+};
+const STAR_COLOR_KEYS = Object.keys(STAR_COLORS);
+let lastStarColor = 'yellow';
+let starPaletteTarget = null;
+
+function wordStarColor(w) {
+  const key = w && w.star_color;
+  return STAR_COLORS[key] ? key : 'yellow';
+}
+
+function starColorValue(w) { return STAR_COLORS[wordStarColor(w)].color; }
+
+function paintStarButton(btn, w) {
+  if (!btn) return;
+  const fav = !!(w && w.isFavorite);
+  btn.innerHTML = fav ? '★' : '☆';
+  btn.classList.toggle('on', fav);
+  btn.style.color = fav ? starColorValue(w) : '#cbd5e1';
+  btn.title = fav ? ('즐겨찾기 · ' + STAR_COLORS[wordStarColor(w)].label + ' 별표') : '즐겨찾기 (길게 누르면 색 고르기)';
+}
+
+function buildStarPaletteDots(currentKey) {
+  const box = document.getElementById('star-palette-dots');
+  if (!box) return;
+  box.innerHTML = '';
+  STAR_COLOR_KEYS.forEach(function (key) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'star-dot' + (currentKey === key ? ' active' : '');
+    dot.style.background = STAR_COLORS[key].color;
+    dot.title = STAR_COLORS[key].label;
+    dot.setAttribute('aria-label', STAR_COLORS[key].label + ' 별표');
+    dot.setAttribute('data-star-color', key);
+    dot.addEventListener('click', function (e) {
+      e.stopPropagation();
+      window.pickStarColor(key);
+    });
+    box.appendChild(dot);
+  });
+}
+
+function openStarPalette(anchor, ref) {
+  const pal = document.getElementById('star-palette');
+  if (!pal || !ref || !ref.word) return;
+  starPaletteTarget = ref;
+  buildStarPaletteDots(ref.word.isFavorite ? wordStarColor(ref.word) : null);
+  const clearBtn = document.getElementById('star-palette-clear');
+  if (clearBtn) clearBtn.style.display = ref.word.isFavorite ? 'block' : 'none';
+  pal.classList.add('show');
+  const box = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: 24, top: 80, bottom: 104, width: 28 };
+  const pw = pal.offsetWidth || 190;
+  const ph = pal.offsetHeight || 96;
+  let left = Math.round(box.left + box.width / 2 - pw / 2);
+  left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+  let top = Math.round(box.bottom + 8);
+  if (top + ph > window.innerHeight - 8) top = Math.max(8, Math.round(box.top - ph - 8));
+  pal.style.left = left + 'px';
+  pal.style.top = top + 'px';
+}
+
+window.closeStarPalette = function () {
+  const pal = document.getElementById('star-palette');
+  if (pal) pal.classList.remove('show');
+  starPaletteTarget = null;
+};
+
+window.pickStarColor = function (colorKey) {
+  const target = starPaletteTarget;
+  starPaletteTarget = null;
+  window.closeStarPalette();
+  if (!target) return;
+  setWordStarColor(target, colorKey);
+};
+
+function setWordStarColor(ref, colorKey) {
+  const w = ref && ref.word;
+  if (!w) return;
+  if (!colorKey) {
+    w.isFavorite = false;
+    delete w.star_color;
+  } else {
+    w.isFavorite = true;
+    w.star_color = STAR_COLORS[colorKey] ? colorKey : 'yellow';
+    lastStarColor = w.star_color;
+  }
+  saveToLocalStorage();
+  refreshStarViews();
+}
+
+// 별표가 바뀌면 지금 보고 있는 화면(목록·퀴즈·상세)을 다시 그린다.
+function refreshStarViews() {
+  if (ui.manageView && ui.manageView.style.display !== 'none' && currentFolderId) {
+    renderManageList(ui.inputSearch ? ui.inputSearch.value.toLowerCase() : '');
+  }
+  if (ui.quizView && ui.quizView.style.display !== 'none') updateQuizStarIcon();
+  if (ui.flashcardModal && ui.flashcardModal.style.display !== 'none') updateFlashcardStarIcon();
+  if (detailItem && ui.wordDetailModal && ui.wordDetailModal.style.display !== 'none') {
+    renderDetailStarRow();
+  }
+}
+
+function liveWordRef(item, folderName) {
+  if (!item) return null;
+  const found = findWordRef(item.en, folderName || item.currentFolder);
+  if (found) return found;
+  return { folder: folderName || item.currentFolder || currentFolderId, word: item };
+}
+
+// 별표 버튼 한 번 누르면 즐겨찾기 켜기/끄기, 길게 누르면 색 고르기 팝오버.
+function bindStarButton(btn, refFn) {
+  if (!btn) return;
+  let timer = null;
+  let longFired = false;
+  const startLong = function (e) {
+    if (e && e.pointerType === 'mouse' && e.button !== 0) return;
+    longFired = false;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = null;
+      longFired = true;
+      const ref = refFn();
+      if (ref) openStarPalette(btn, ref);
+    }, 450);
+  };
+  const cancelLong = function () { if (timer) { clearTimeout(timer); timer = null; } };
+  btn.addEventListener('pointerdown', startLong);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (evt) { btn.addEventListener(evt, cancelLong); });
+  btn.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    const ref = refFn();
+    if (ref) openStarPalette(btn, ref);
+  });
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    cancelLong();
+    if (longFired) { longFired = false; return; }
+    const ref = refFn();
+    if (!ref || !ref.word) return;
+    const w = ref.word;
+    if (w.isFavorite) { setWordStarColor(ref, null); return; }
+    w.isFavorite = true;
+    w.star_color = STAR_COLORS[w.star_color] ? w.star_color : lastStarColor;
+    saveToLocalStorage();
+    refreshStarViews();
+  });
+}
+
+// 상세 화면의 별표 색 줄
+function renderDetailStarRow() {
+  const box = document.getElementById('detail-star-dots');
+  const clearBtn = document.getElementById('detail-star-clear');
+  if (!box || !detailItem) return;
+  const ref = liveWordRef(detailItem, detailFolder);
+  const w = ref ? ref.word : detailItem;
+  const active = w.isFavorite ? wordStarColor(w) : null;
+  box.innerHTML = '';
+  STAR_COLOR_KEYS.forEach(function (key) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'star-dot' + (active === key ? ' active' : '');
+    dot.style.background = STAR_COLORS[key].color;
+    dot.title = STAR_COLORS[key].label;
+    dot.setAttribute('aria-label', STAR_COLORS[key].label + ' 별표');
+    dot.setAttribute('data-star-color', key);
+    dot.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setWordStarColor(ref, key);
+    });
+    box.appendChild(dot);
+  });
+  if (clearBtn) clearBtn.style.display = w.isFavorite ? 'inline-flex' : 'none';
+}
+
+window.setDetailStarColor = function (colorKey) {
+  if (!detailItem) return;
+  const ref = liveWordRef(detailItem, detailFolder);
+  setWordStarColor(ref, colorKey);
+};
+
+// ── (3) 단어 사진 첨부 (캔버스로 줄여서 저장) ────────────────
+const WORD_IMAGE_MAX_SIDE = 600;
+const WORD_IMAGE_QUALITY = 0.72;
+const pendingWordImage = { new: '', edit: '' };
+
+function compressImageToDataURL(file, maxSide, quality) {
+  return new Promise(function (resolve, reject) {
+    try {
+      const reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read')); };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('decode')); };
+        img.onload = function () {
+          try {
+            const side = Math.max(img.width, img.height) || 1;
+            const scale = Math.min(1, (maxSide || WORD_IMAGE_MAX_SIDE) / side);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext && canvas.getContext('2d');
+            if (!ctx) { reject(new Error('canvas')); return; }
+            // 투명한 사진이 검게 변하지 않도록 흰 바탕을 깔고 그린다.
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality || WORD_IMAGE_QUALITY));
+          } catch (e) { reject(e); }
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    } catch (e) { reject(e); }
+  });
+}
+
+window.pickWordImage = function (target) {
+  const input = document.getElementById(target + '-image-input');
+  if (!input) return;
+  input.value = '';
+  input.click();
+};
+
+function setPendingWordImage(target, dataUrl) {
+  if (!(target in pendingWordImage)) return;
+  pendingWordImage[target] = dataUrl || '';
+  const preview = document.getElementById(target + '-image-preview');
+  const img = document.getElementById(target + '-image-preview-img');
+  const clearBtn = document.getElementById(target + '-image-clear');
+  if (preview && img) {
+    if (dataUrl) {
+      img.src = dataUrl;
+      preview.classList.add('show');
+    } else {
+      img.removeAttribute('src');
+      preview.classList.remove('show');
+    }
+  }
+  if (clearBtn) clearBtn.style.display = dataUrl ? 'inline-flex' : 'none';
+}
+
+window.handleWordImagePick = function (event, target) {
+  const input = event && event.target;
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (!/^image\//.test(String(file.type || ''))) {
+    alert('사진 파일을 골라 주세요.');
+    return;
+  }
+  compressImageToDataURL(file, WORD_IMAGE_MAX_SIDE, WORD_IMAGE_QUALITY)
+    .then(function (dataUrl) { setPendingWordImage(target, dataUrl); })
+    .catch(function () { alert('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.'); });
+};
+
+window.clearWordImage = function (target) {
+  setPendingWordImage(target, '');
+  const input = document.getElementById(target + '-image-input');
+  if (input) input.value = '';
+};
+
+function getWordImage(w) {
+  const value = w && w.image_url;
+  return typeof value === 'string' ? value : '';
+}
+
+// ── (4) 훈련 중 남은 단어 수 ────────────────────────────
+function quizRemainingCount() {
+  let queued = 0;
+  if (quizTrack === 'basic') {
+    queued = (currentQueue ? currentQueue.length : 0) + (nextQueue ? nextQueue.length : 0);
+  } else {
+    queued = (trackQueue ? trackQueue.length : 0) + (trackNext ? trackNext.length : 0);
+  }
+  const onScreen = (currentWord || trackCurrent) ? 1 : 0;
+  return Math.max(0, queued + onScreen);
+}
+
+function updateQuizRemaining() {
+  const el = document.getElementById('quiz-remaining');
+  if (!el) return;
+  if (!ui.quizView || ui.quizView.style.display === 'none') { el.innerText = ''; return; }
+  el.innerText = '남은 단어 ' + quizRemainingCount() + '개';
+}
+
+function renderQuizWordImage(word) {
+  const box = document.getElementById('quiz-word-image');
+  const img = document.getElementById('quiz-word-image-img');
+  if (!box || !img) return;
+  const src = getWordImage(word);
+  if (src) {
+    img.src = src;
+    box.classList.add('show');
+  } else {
+    img.removeAttribute('src');
+    box.classList.remove('show');
+  }
+}
+
+// ── (5) 사진 인식(OCR) 결과 미리보기 ──────────────────
+let ocrPreviewRows = [];
+
+function ocrPreviewModalEl() { return document.getElementById('ocr-preview-modal'); }
+
+function renderOcrPreview() {
+  const list = document.getElementById('ocr-preview-list');
+  const countEl = document.getElementById('ocr-preview-count');
+  const applyBtn = document.getElementById('btn-ocr-apply');
+  if (!list) return;
+  list.innerHTML = '';
+  ocrPreviewRows.forEach(function (row, idx) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ocr-preview-row' + (row.on ? '' : ' off');
+    wrap.setAttribute('data-ocr-row', String(idx));
+
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'custom-checkbox';
+    check.checked = !!row.on;
+    check.setAttribute('aria-label', '이 줄 넣기');
+    check.addEventListener('change', function () {
+      ocrPreviewRows[idx].on = check.checked;
+      wrap.classList.toggle('off', !check.checked);
+      renderOcrPreviewCount();
+    });
+    wrap.appendChild(check);
+
+    const mkInput = function (field, ph, extraClass) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = row[field] || '';
+      input.placeholder = ph;
+      input.setAttribute('data-ocr-field', field);
+      if (extraClass) input.className = extraClass;
+      input.addEventListener('input', function () { ocrPreviewRows[idx][field] = input.value; });
+      return input;
+    };
+    wrap.appendChild(mkInput('en', '단어'));
+    wrap.appendChild(mkInput('pos', '품사', 'op-pos'));
+    wrap.appendChild(mkInput('ko', '뜻'));
+    list.appendChild(wrap);
+  });
+  renderOcrPreviewCount();
+  if (applyBtn) applyBtn.disabled = !ocrPreviewRows.some(function (r) { return r.on; });
+}
+
+function renderOcrPreviewCount() {
+  const countEl = document.getElementById('ocr-preview-count');
+  const applyBtn = document.getElementById('btn-ocr-apply');
+  const on = ocrPreviewRows.filter(function (r) { return r.on; }).length;
+  if (countEl) countEl.innerText = '읽은 줄 ' + ocrPreviewRows.length + '개 · 넣을 줄 ' + on + '개';
+  if (applyBtn) {
+    applyBtn.disabled = on === 0;
+    applyBtn.innerText = on > 0 ? on + '줄 표에 넣기' : '표에 넣기';
+  }
+}
+
+function openOcrPreview(rows) {
+  ocrPreviewRows = (rows || []).map(function (r) {
+    return {
+      en: String(r.en || ''),
+      pos: Array.isArray(r.pos) ? r.pos.join(' ') : String(r.pos || ''),
+      ko: String(r.ko || ''),
+      on: true
+    };
+  });
+  if (!ocrPreviewRows.length) return false;
+  renderOcrPreview();
+  const modal = ocrPreviewModalEl();
+  if (modal) modal.style.display = 'flex';
+  return true;
+}
+
+window.closeOcrPreview = function () {
+  const modal = ocrPreviewModalEl();
+  if (modal) modal.style.display = 'none';
+};
+
+window.toggleAllOcrRows = function (on) {
+  ocrPreviewRows.forEach(function (r) { r.on = !!on; });
+  renderOcrPreview();
+};
+
+window.applyOcrPreview = function () {
+  const picked = ocrPreviewRows.filter(function (r) { return r.on && (r.en || r.ko); });
+  window.closeOcrPreview();
+  if (!picked.length) return;
+  switchBulkTab('table');
+  appendRowsToTable(picked);
+  setTableStatus('✅ ' + picked.length + '줄을 표에 넣었어요. 잘못 읽힌 칸만 고친 뒤 [대량 추가하기]를 눌러 주세요.', 'ok', true);
+  saveTableDraft(false);
+};
+
+// 사진 없이도 인식 결과만 미리 볼 수 있게 열어 둔다(테스트·수동 확인용).
+window.showOcrPreviewForText = function (text) {
+  switchBulkTab('table');
+  window.openBulkAddModal();
+  const rows = parseOcrText(text);
+  if (!rows.length) {
+    setTableStatus('😥 읽어 낸 단어가 없어요. 단어와 뜻이 함께 보이게 다시 찍어 주세요.', 'err');
+    return 0;
+  }
+  openOcrPreview(rows);
+  return rows.length;
+};
+
+// ── (6) 묶음 붙여넣기: 형식 자동 맞추기 ─────────────────
+function formatVocabLineForBulk(line) {
+  const memo = getFolderType(currentFolderId) === 'general';
+  let text = String(line === null || line === undefined ? '' : line).trim();
+  if (!text) return '';
+  // ①·1)·- 같은 머리표시, (apple) 사과, apple,[명사] 사과 같은 형태도 받아 준다.
+  text = text.replace(/^[\u2460-\u2473]\s*/, '');
+  text = text.replace(/^\(?\d{1,3}[).\]\s]+\s*/, '');
+  text = text.replace(/^\(\s*([A-Za-z][A-Za-z'’\-\s]{0,40}?)\s*\)\s*/, '$1 ');
+  text = text.replace(/([A-Za-z])\s*[,，]\s*(?=[\[\(\uac00-\ud7a3])/g, '$1 ');
+  const parsed = parseVocabLine(text, memo, true);
+  if (!parsed) return '';
+  const en = String(parsed.en || '').trim();
+  const ko = String(parsed.ko || '').trim();
+  if (!en || !ko) return '';
+  const posTag = (parsed.pos && parsed.pos.length) ? ' [' + parsed.pos.join('] [') + ']' : '';
+  return en + ' :' + posTag + ' ' + ko;
+}
+
+window.autoFormatBulkText = function () {
+  const ta = document.getElementById('bulk-input');
+  const status = document.getElementById('format-fix-status');
+  if (!ta) return;
+  const before = String(ta.value || '');
+  const out = [];
+  let skipped = 0;
+  before.split(/\r?\n/).forEach(function (line) {
+    const raw = line.trim();
+    if (!raw) return;
+    const pieces = splitPackedVocabPairs(raw);
+    let kept = 0;
+    pieces.forEach(function (piece) {
+      const formatted = formatVocabLineForBulk(piece);
+      if (formatted && formatted.replace(/\s+/g, ' ').trim() !== ':') {
+        out.push(formatted);
+        kept++;
+      }
+    });
+    if (!kept) skipped++;
+  });
+  ta.value = out.join('\n');
+  if (status) {
+    const changed = before.trim() !== out.join('\n').trim();
+    status.className = 'copy-status ok';
+    status.innerText = out.length
+      ? ('✨ ' + out.length + '줄을 「단어 : [품사] 뜻」 형식으로 정리했어요' + (skipped ? ' · ' + skipped + '줄은 단어·뜻을 찾지 못해 뺐어요' : '') + (changed ? '' : ' (이미 정리된 형식이에요)'))
+      : '정리할 내용을 찾지 못했어요. 한 줄에 단어와 뜻이 같이 있게 붙여넣어 주세요.';
+  }
+  document.dispatchEvent(new CustomEvent('vocab-bulk-formatted'));
+};
+
+function splitPackedVocabPairs(text) {
+  const raw = String(text === null || text === undefined ? '' : text).trim();
+  if (!raw) return [];
+  const tokens = raw.split(/\s+/).filter(Boolean);
+  if (tokens.length < 4) return [raw];
+  const pairs = [];
+  let cur = null;
+  tokens.forEach(function (token) {
+    const clean = token.replace(/[:=：]+$/, '');
+    const isLatin = /^[A-Za-z][A-Za-z'’\-\.]*$/.test(clean);
+    const hasHangul = /[가-힣\u3040-\u30ff\u4e00-\u9fff]/.test(token);
+    if (isLatin) {
+      if (cur && cur.ko.length) {
+        pairs.push(cur);
+        cur = { en: clean, ko: [] };
+      } else if (cur) {
+        cur.en = (cur.en + ' ' + clean).trim();
+      } else {
+        cur = { en: clean, ko: [] };
+      }
+      return;
+    }
+    if (!cur || !hasHangul) return;
+    cur.ko.push(token);
+  });
+  if (cur) pairs.push(cur);
+  const withKo = pairs.filter(function (p) { return p.ko.length; });
+  if (withKo.length < 2) return [raw];
+  return withKo.map(function (p) { return p.en + ' ' + p.ko.join(' '); });
+}
+
+// ── (7) 타자 칠 때 화면이 밀려 내려가지 않게 ───────────────
+function setupTypingScrollGuard() {
+  const input = ui.korInput;
+  const card = ui.quizCard;
+  if (!input || input.getAttribute('data-scroll-guard') === '1') return;
+  input.setAttribute('data-scroll-guard', '1');
+
+  const keepPageStill = function () {
+    if (window.scrollY !== 0) window.scrollTo(0, 0);
+    if (document.documentElement && document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+    if (document.body && document.body.scrollTop) document.body.scrollTop = 0;
+  };
+
+  const keepInputInCard = function () {
+    if (!card || !input.offsetParent) return;
+    const box = input.getBoundingClientRect();
+    const cardBox = card.getBoundingClientRect();
+    if (box.bottom > cardBox.bottom - 12) card.scrollTop += (box.bottom - cardBox.bottom) + 16;
+    else if (box.top < cardBox.top + 8) card.scrollTop -= (cardBox.top + 8 - box.top);
+  };
+
+  input.addEventListener('focus', function () {
+    requestAnimationFrame(function () {
+      keepPageStill();
+      keepInputInCard();
+    });
+  });
+  input.addEventListener('input', function () {
+    keepPageStill();
+    keepInputInCard();
+  });
+  input.addEventListener('blur', function () {
+    requestAnimationFrame(keepPageStill);
+    setTimeout(keepPageStill, 250);
+  });
+
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const syncKeyboardInset = function () {
+      const hidden = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+      document.documentElement.style.setProperty('--kb-inset', hidden ? hidden + 'px' : '0px');
+      if (input === document.activeElement) keepPageStill();
+    };
+    vv.addEventListener('resize', syncKeyboardInset);
+    vv.addEventListener('scroll', syncKeyboardInset);
+  }
 }
 
 // ==========================================
@@ -8052,18 +9231,45 @@ async function cloudSyncTypes(sb, userId) {
 }
 
 async function cloudSyncFolders(sb, userId, snap) {
+  try {
+    await cloudSyncFoldersCore(sb, userId, snap);
+  } catch (err) {
+    // folders.sort_order / is_favorite 칸이 DB에 아직 없으면 기본 칸만으로 다시 보낸다.
+    if (cloud.folderColumns !== false && isMissingColumnError(err)) {
+      cloud.folderColumns = false;
+      notifyFolderColumnsUnavailable();
+      await cloudSyncFoldersCore(sb, userId, snap);
+      return;
+    }
+    throw err;
+  }
+}
+
+async function cloudSyncFoldersCore(sb, userId, snap) {
   const inserts = [];
   const groups = new Map();
+  const withExtras = cloud.folderColumns !== false;
+  const orderIndex = {};
+  folderOrderList().forEach(function (p, i) { if (orderIndex[p] === undefined) orderIndex[p] = i; });
+  const sortOrderOf = function (path) {
+    return orderIndex[path] === undefined ? 100000 : orderIndex[path];
+  };
 
   snap.folders.forEach(function (info, path) {
     const row = cloud.folderRows.get(path);
     if (!row) {
-      inserts.push({ user_id: userId, name: path, folder_type: info.type, is_trashed: false });
+      const next = { user_id: userId, name: path, folder_type: info.type, is_trashed: false };
+      if (withExtras) { next.sort_order = sortOrderOf(path); next.is_favorite = isFolderFavorite(path); }
+      inserts.push(next);
       return;
     }
     const changes = {};
     if (row.is_trashed) changes.is_trashed = false;
     if ((row.folder_type || 'en') !== info.type) changes.folder_type = info.type;
+    if (withExtras) {
+      if (row.sort_order !== sortOrderOf(path)) changes.sort_order = sortOrderOf(path);
+      if (!!row.is_favorite !== isFolderFavorite(path)) changes.is_favorite = isFolderFavorite(path);
+    }
     if (Object.keys(changes).length) cloudGroupUpdate(groups, changes, row.id);
   });
 
@@ -8078,7 +9284,13 @@ async function cloudSyncFolders(sb, userId, snap) {
     const res = await sb.from('folders').insert(ins).select().single();
     if (res.error) throw res.error;
     const row = res.data || {};
-    cloud.folderRows.set(ins.name, { id: row.id, folder_type: ins.folder_type, is_trashed: !!row.is_trashed });
+    cloud.folderRows.set(ins.name, {
+      id: row.id,
+      folder_type: ins.folder_type,
+      is_trashed: !!row.is_trashed,
+      sort_order: row.sort_order,
+      is_favorite: !!row.is_favorite
+    });
     cloud.folderPathById.set(row.id, ins.name);
   }
 
@@ -8095,7 +9307,12 @@ async function cloudSyncFolders(sb, userId, snap) {
 //  Supabase words 테이블에 컬럼이 아직 없으면(42703 / schema cache) 기본 칸만으로
 //  조용히 저장·조회해 앱이 멈추지 않도록 한다.
 cloud.extraColumns = null;   // null = 아직 모름, true/false = 확임됨
+cloud.folderColumns = null;  // folders.sort_order·is_favorite 사용 가능 여부
+cloud.imageColumns = null;   // words.image_url 사용 가능 여부
+cloud.starColumns = null;    // words.star_color 사용 가능 여부
 let extrasNoticeShown = false;
+let folderColumnsNoticeShown = false;
+let wordColumnsNoticeShown = false;
 
 function isMissingColumnError(err) {
   if (!err) return false;
@@ -8124,18 +9341,39 @@ function wordExtraFields(w) {
   };
 }
 
+function notifyFolderColumnsUnavailable() {
+  if (folderColumnsNoticeShown) return;
+  folderColumnsNoticeShown = true;
+  if (typeof showToast === 'function') {
+    showToast('ℹ️ 폴더 순서·즐겨찾기 칸이 DB에 아직 없어 이 기기에만 저장돼요. Supabase에 칸을 추가하면 다른 기기에서도 같은 순서로 보입니다.');
+  }
+}
+
+function notifyWordColumnsUnavailable(which) {
+  if (wordColumnsNoticeShown) return;
+  wordColumnsNoticeShown = true;
+  if (typeof showToast === 'function') {
+    showToast(which === 'image'
+      ? 'ℹ️ 단어 사진 칸이 DB에 아직 없어 이 기기에만 저장돼요. Supabase에 image_url 칸을 추가하면 서버에도 함께 저장됩니다.'
+      : 'ℹ️ 별표 색 칸이 DB에 아직 없어 이 기기에만 저장돼요. Supabase에 star_color 칸을 추가하면 서버에도 함께 저장됩니다.');
+  }
+}
+
 async function cloudSyncWords(sb, userId, snap) {
-  try {
-    await cloudSyncWordsCore(sb, userId, snap);
-  } catch (err) {
-    if (cloud.extraColumns !== false && isMissingColumnError(err)) {
-      cloud.extraColumns = false;
-      notifyExtrasUnavailable();
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
       await cloudSyncWordsCore(sb, userId, snap);
       return;
+    } catch (err) {
+      if (!isMissingColumnError(err)) throw err;
+      // 나중에 추가한 선택 칸부터 하나씩 접어 가며 다시 보낸다.
+      if (cloud.imageColumns !== false) { cloud.imageColumns = false; notifyWordColumnsUnavailable('image'); continue; }
+      if (cloud.starColumns !== false) { cloud.starColumns = false; notifyWordColumnsUnavailable('star'); continue; }
+      if (cloud.extraColumns !== false) { cloud.extraColumns = false; notifyExtrasUnavailable(); continue; }
+      throw err;
     }
-    throw err;
   }
+  throw new Error('DB 컬럼 상태를 확인할 수 없습니다.');
 }
 
 async function cloudSyncWordsCore(sb, userId, snap) {
@@ -8162,6 +9400,8 @@ async function cloudSyncWordsCore(sb, userId, snap) {
     };
     // 예문 칸을 쓸 수 있을 때만 함께 보낸다(컬럼이 없으면 기본 칸만).
     if (cloud.extraColumns !== false) Object.assign(fields, wordExtraFields(w));
+    if (cloud.imageColumns !== false) fields.image_url = getWordImage(w);
+    if (cloud.starColumns !== false) fields.star_color = wordStarColor(w);
     keep.add(w._id);
 
     const saved = cloud.wordRows.get(w._id);
@@ -8219,7 +9459,14 @@ function cloudRebuildMaps(snap) {
   const folderRows = new Map();
   snap.folders.forEach(function (info, path) {
     const row = cloud.folderRows.get(path);
-    if (row && row.id) folderRows.set(path, { id: row.id, folder_type: info.type, is_trashed: false });
+    if (row && row.id) folderRows.set(path, { id: row.id, folder_type: info.type, is_trashed: false, sort_order: row.sort_order, is_favorite: row.is_favorite });
+  });
+  // 방금 서버에 올라간 순서·즐겨찾기를 기억해 두어 다음 저장에서 불필요한 UPDATE를 만들지 않는다.
+  const syncedOrderIndex = {};
+  folderOrderList().forEach(function (p, i) { if (syncedOrderIndex[p] === undefined) syncedOrderIndex[p] = i; });
+  folderRows.forEach(function (rec, path) {
+    rec.sort_order = syncedOrderIndex[path] === undefined ? 100000 : syncedOrderIndex[path];
+    rec.is_favorite = isFolderFavorite(path);
   });
   cloud.folderRows.forEach(function (row, path) {
     if (folderRows.has(path)) return;
@@ -8246,6 +9493,8 @@ function cloudRebuildMaps(snap) {
       is_trashed: !!item.isTrashed
     };
     if (cloud.extraColumns !== false) Object.assign(rec, wordExtraFields(w));
+    if (cloud.imageColumns !== false) rec.image_url = getWordImage(w);
+    if (cloud.starColumns !== false) rec.star_color = wordStarColor(w);
     wordRows.set(w._id, rec);
   });
 
@@ -8318,6 +9567,9 @@ async function cloudLoadAll() {
   const firstError = typesRes.error || foldersRes.error || wordsRes.error;
   if (firstError) throw firstError;
 
+  // DB에서 불러오기 전에 이 기기에 담아 둔 폴더 순서·즐겨찾기를 먼저 기록해 둔다.
+  const cachedMeta = loadFolderMeta();
+
   const byCreatedAt = function (a, b) {
     return String(a.created_at || '').localeCompare(String(b.created_at || ''));
   };
@@ -8350,10 +9602,19 @@ async function cloudLoadAll() {
     folderRows.set(path, {
       id: row.id,
       folder_type: row.folder_type && knownTypeKeys.has(row.folder_type) ? row.folder_type : 'en',
-      is_trashed: !!row.is_trashed
+      is_trashed: !!row.is_trashed,
+      sort_order: row.sort_order,
+      is_favorite: !!row.is_favorite
     });
     pathById.set(row.id, path);
   });
+
+  // folders 테이블에 sort_order / is_favorite 칸이 있는지 실제 행을 보고 판단한다.
+  const firstFolderRow = (foldersRes.data || [])[0];
+  if (firstFolderRow) {
+    cloud.folderColumns = Object.prototype.hasOwnProperty.call(firstFolderRow, 'sort_order')
+      || Object.prototype.hasOwnProperty.call(firstFolderRow, 'is_favorite');
+  }
 
   // 3) 단어 → foldersData
   const data = {};
@@ -8368,8 +9629,12 @@ async function cloudLoadAll() {
 
   const wordRows = new Map();
   const firstWordRow = (wordsRes.data || [])[0];
-  // words 테이블에 예문 컬럼이 있는지 실제 행을 보고 판단한다.
-  if (firstWordRow) cloud.extraColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'example_sentence');
+  // words 테이블에 예문·사진·별색 칸이 있는지 실제 행을 보고 판단한다.
+  if (firstWordRow) {
+    cloud.extraColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'example_sentence');
+    cloud.imageColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'image_url');
+    cloud.starColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'star_color');
+  }
   (wordsRes.data || []).slice().sort(byCreatedAt).forEach(function (row) {
     const path = pathById.get(row.folder_id) || '';
     const pos = Array.isArray(row.pos) ? row.pos.map(String) : (row.pos ? [String(row.pos)] : []);
@@ -8387,6 +9652,13 @@ async function cloudLoadAll() {
       if (ex) w.example_sentence = ex;
       if (exKo) w.example_ko = exKo;
       if (def) w.eng_def = def;
+    }
+    if (cloud.imageColumns) {
+      const img = row.image_url == null ? '' : String(row.image_url);
+      if (img) w.image_url = img;
+    }
+    if (cloud.starColumns && row.star_color && STAR_COLORS[String(row.star_color)]) {
+      w.star_color = String(row.star_color);
     }
     const rec = {
       folder_id: row.folder_id,
@@ -8453,7 +9725,28 @@ async function cloudLoadAll() {
   }
 
   foldersData = data;
-  folderMeta = { types: metaTypes };
+  // 폴더 순서·즐겨찾기: DB 칸이 있고 값도 채워져 있으면 DB를 따르고, 아니면 이 기기 값을 그대로 쓴다.
+  let nextFav = {};
+  let nextOrder = Array.isArray(cachedMeta.order) ? cachedMeta.order.slice() : [];
+  if (cloud.folderColumns) {
+    const liveRows = (foldersRes.data || []).filter(function (r) {
+      return r && !r.is_trashed && r.name && r.name !== TRASH_FOLDER && r.name !== FAV_FOLDER;
+    });
+    liveRows.forEach(function (r) { if (r.is_favorite) nextFav[String(r.name)] = true; });
+    const hasDbOrder = liveRows.some(function (r) { return typeof r.sort_order === 'number'; });
+    if (hasDbOrder) {
+      nextOrder = liveRows.slice().sort(function (a, b) {
+        const sa = typeof a.sort_order === 'number' ? a.sort_order : Number.MAX_SAFE_INTEGER;
+        const sb = typeof b.sort_order === 'number' ? b.sort_order : Number.MAX_SAFE_INTEGER;
+        if (sa !== sb) return sa - sb;
+        return String(a.name).localeCompare(String(b.name));
+      }).map(function (r) { return String(r.name); });
+    }
+  } else {
+    const cachedFav = cachedMeta.fav && typeof cachedMeta.fav === 'object' && !Array.isArray(cachedMeta.fav) ? cachedMeta.fav : {};
+    Object.keys(cachedFav).forEach(function (p) { if (cachedFav[p]) nextFav[p] = true; });
+  }
+  folderMeta = { types: metaTypes, order: nextOrder, fav: nextFav, favFirst: !!cachedMeta.favFirst };
   customTypes = types;
   cloud.folderRows = folderRows;
   cloud.folderPathById = pathById;
