@@ -1734,7 +1734,7 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
 }
 .star-palette.show { display: flex; }
 .star-palette-title { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); letter-spacing: .03em; }
-.star-palette-dots { display: flex; align-items: center; gap: 6px; }
+.star-palette-dots { display: grid; grid-template-columns: repeat(5, 24px); gap: 7px; justify-content: center; }
 .star-dot {
   width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent;
   cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center;
@@ -1748,10 +1748,77 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
   font-family: inherit; font-size: 0.7rem; font-weight: 800; border-radius: 9px;
   padding: 5px 8px; cursor: pointer;
 }
-.detail-star-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; }
+.detail-star-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
 .detail-star-row .dsr-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); }
 .star-filter-chip { gap: 4px; }
 .star-filter-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+
+/* ── 별 색 이름(라벨) 설정 ─────────────────── */
+.star-palette-name-btn {
+  border: 1px dashed var(--line-strong); background: #fff; color: var(--text-2);
+  font-family: inherit; font-size: 0.7rem; font-weight: 800; border-radius: 9px;
+  padding: 5px 8px; cursor: pointer;
+}
+.star-palette-name-btn:hover { border-color: var(--primary-line); color: var(--primary); }
+.detail-star-name-btn {
+  border: 0; background: transparent; color: var(--primary); font-family: inherit;
+  font-size: 0.7rem; font-weight: 800; padding: 2px 3px; cursor: pointer; text-decoration: underline;
+}
+.star-name-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; text-align: left; }
+.star-name-swatch { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; border: 1px solid rgba(11, 31, 75, .12); }
+.star-name-default { flex: 0 0 44px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); }
+.star-name-input {
+  flex: 1 1 0; min-width: 0; border: 1px solid var(--line-strong); border-radius: 9px;
+  padding: 7px 9px; font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--text-main);
+}
+.star-name-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.star-name-hint { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-align: left; line-height: 1.5; margin-top: 2px; }
+
+/* ── 단어 태그 ─────────────────────────────── */
+.tag-field { margin-top: 9px; text-align: left; }
+.tag-field-label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+.tag-field-label span { font-weight: 500; color: var(--text-muted); }
+.tag-input-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  border: 1px solid var(--line-strong); border-radius: 11px; padding: 6px 7px;
+  background: #fff; margin-top: 5px; min-height: 38px;
+}
+.tag-input-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.tag-input-box input {
+  flex: 1 1 70px; min-width: 70px; border: 0; outline: none; background: transparent;
+  font-family: inherit; font-size: 0.82rem; font-weight: 700; color: var(--text-main); padding: 2px;
+}
+.tag-chip-edit {
+  display: inline-flex; align-items: center; gap: 3px; background: #f5f3ff; color: #7c3aed;
+  border: 1px solid #ddd6fe; border-radius: 999px; padding: 2px 4px 2px 8px;
+  font-size: 0.75rem; font-weight: 800; max-width: 100%;
+}
+.tag-chip-edit button {
+  border: 0; background: transparent; color: inherit; cursor: pointer; font-family: inherit;
+  font-size: 0.82rem; font-weight: 800; padding: 0 3px; line-height: 1;
+}
+.tag-suggest { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.tag-suggest-chip {
+  border: 1px dashed var(--line-strong); background: #f8fafc; color: var(--text-2);
+  font-family: inherit; font-size: 0.72rem; font-weight: 800; border-radius: 999px;
+  padding: 4px 9px; cursor: pointer;
+}
+.tag-suggest-chip:hover { border-color: var(--primary-line); color: var(--primary); }
+.word-tag-badge {
+  font-size: 0.66rem; font-weight: 800; color: #7c3aed; background: #f5f3ff;
+  border: 1px solid #ddd6fe; border-radius: 6px; padding: 1px 5px; white-space: nowrap;
+}
+.tag-filter-bar .fav-chip.tag-chip-on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.tag-train-btn {
+  flex: 0 0 auto; border: 0; background: var(--primary); color: #fff; font-family: inherit;
+  font-size: 0.76rem; font-weight: 800; border-radius: 999px; padding: 7px 12px;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 8px 16px -10px rgba(37, 99, 235, .9);
+}
+.detail-tags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 10px; }
+.detail-tag {
+  font-size: 0.72rem; font-weight: 800; color: #7c3aed; background: #f5f3ff;
+  border: 1px solid #ddd6fe; border-radius: 999px; padding: 3px 9px;
+}
 
 /* ── 단어 사진 ─────────────────────────────── */
 .word-thumb {
@@ -1978,6 +2045,7 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
     </div>
 
     <div id="fav-filter-bar" class="fav-filter-bar" style="display: none;"></div>
+    <div id="tag-filter-bar" class="fav-filter-bar tag-filter-bar" style="display: none;"></div>
 
     <ul id="list-words" class="word-list"></ul>
 
@@ -2158,10 +2226,12 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
           </div>
         </div>
         <div class="detail-word-image" id="detail-word-image"><img id="detail-word-image-img" alt="단어 관련 사진"></div>
+        <div class="detail-tags" id="detail-tags"></div>
         <div class="detail-star-row" id="detail-star-row">
           <span class="dsr-label">⭐ 별표 색</span>
           <span id="detail-star-dots" style="display: inline-flex; gap: 5px;"></span>
           <button type="button" class="star-palette-clear" id="detail-star-clear" onclick="setDetailStarColor(null)">해제</button>
+          <button type="button" class="detail-star-name-btn" id="detail-star-name-btn" onclick="openStarNameModal()">✏️ 이름</button>
         </div>
         <span id="detail-folder" class="folder-chip detail-folder-chip" style="display: none;"></span>
         <div class="modal-buttons" style="margin-top: 14px;">
@@ -2185,6 +2255,13 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
         <div class="detail-field">
           <label for="edit-word-ko" id="lbl-edit-ko">뜻 / 내용</label>
           <input type="text" id="edit-word-ko" class="modal-input" autocomplete="off" />
+        </div>
+        <div class="tag-field" id="edit-tag-field">
+          <label class="tag-field-label" for="edit-tag-input">태그 <span>(선택 · 쉼표/스페이스/엔터로 여러 개)</span></label>
+          <div class="tag-input-box" id="edit-tag-box">
+            <input type="text" id="edit-tag-input" placeholder="예: 기말, 헷갈림" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="tag-suggest" id="edit-tag-suggest"></div>
         </div>
         <div id="edit-word-extras">
           <div class="detail-field">
@@ -2253,6 +2330,13 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
         <input type="text" id="new-pos" placeholder="예: [명사] [동사]" class="modal-input" autocomplete="off" />
         <label id="lbl-new-ko" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">한글 뜻 <span style="font-weight: 500; color: var(--text-muted);">(여러 개일 경우 쉼표/띄어쓰기)</span></label>
         <input type="text" id="new-ko" placeholder="예: 사과, (능금)" class="modal-input" autocomplete="off" />
+        <div class="tag-field" id="new-tag-field">
+          <label class="tag-field-label" for="new-tag-input">태그 <span>(선택 · 쉼표/스페이스/엔터로 여러 개)</span></label>
+          <div class="tag-input-box" id="new-tag-box">
+            <input type="text" id="new-tag-input" placeholder="예: 기말, 헷갈림" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="tag-suggest" id="new-tag-suggest"></div>
+        </div>
         <div id="new-word-extras">
           <label for="new-example" style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-top: 4px; display: block;">예문 (영어) <span style="font-weight: 500; color: var(--text-muted);">(선택 · 예문 훈련에 쓰여요)</span></label>
           <input type="text" id="new-example" placeholder="예: She bought a fresh apple." class="modal-input" autocomplete="off" spellcheck="false" />
@@ -2527,6 +2611,20 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
   <span class="star-palette-title">별표 색</span>
   <div class="star-palette-dots" id="star-palette-dots"></div>
   <button type="button" class="star-palette-clear" id="star-palette-clear" onclick="pickStarColor(null)">별표 없애기</button>
+  <button type="button" class="star-palette-name-btn" id="star-palette-name-btn" onclick="openStarNameModal()">✏️ 색 이름 설정</button>
+</div>
+
+<div class="modal-overlay" id="star-name-modal">
+  <div class="modal" style="max-width: 420px;">
+    <h3 style="margin-bottom: 4px;">🏷️ 별 색깔 이름</h3>
+    <p class="star-name-hint">색마다 내가 알아보기 쉬운 이름을 붙여 보세요. 비우면 기본 이름을 씁니다.</p>
+    <div id="star-name-rows"></div>
+    <div class="modal-buttons" style="margin-top: 14px;">
+      <button class="btn-modal-cancel" onclick="closeStarNameModal()">취소</button>
+      <button class="btn btn-outline" id="star-name-reset" onclick="resetStarColorNames()">기본 이름으로</button>
+      <button class="btn btn-primary" id="star-name-save" style="flex: 1; padding: 13px;" onclick="saveStarColorNames()">저장</button>
+    </div>
+  </div>
 </div>
 
 <!-- Supabase JS (인증 + PostgreSQL CRUD) -->
@@ -2820,6 +2918,8 @@ let currentFolderId = null;
 // 즐겨찾기 화면에서 원본 폴더별로 추려 보기 위한 필터 ('전체' 또는 폴더 경로)
 let favFolderFilter = '전체';
 let favColorFilter = '전체';
+// 폴더·즐겨찾기 화면에서 고른 태그 필터('' = 전체). 훈련·플래시카드도 이 필터를 따른다.
+let activeTagFilter = '';
 let selectedWordsSet = new Set();
 let selectedFoldersSet = new Set();
 let isFolderEditMode = false;
@@ -4703,8 +4803,10 @@ window.goToFolderView = function () {
 // B. 단어장 관리 및 휴지통/복구 시스템
 // ==========================================
 window.toggleCurrentWordStar = function () {
-  if (!currentWord) return;
-  const live = resolveLiveWord(currentWord);
+  // 복습 중에는 화면에 보이는 '이전 문제' 단어에 별표한다(내부 현재 단어와 어긋나도 안전하게).
+  const shown = (quizReview && quizReview.word) ? quizReview.word : currentWord;
+  if (!shown) return;
+  const live = resolveLiveWord(shown);
   if (live.isFavorite) {
     live.isFavorite = false;
     delete live.star_color;
@@ -4712,8 +4814,14 @@ window.toggleCurrentWordStar = function () {
     live.isFavorite = true;
     live.star_color = STAR_COLORS[live.star_color] ? live.star_color : lastStarColor;
   }
-  currentWord.isFavorite = live.isFavorite;
-  currentWord.star_color = live.star_color;
+  shown.isFavorite = live.isFavorite;
+  if (live.star_color) shown.star_color = live.star_color;
+  else delete shown.star_color;
+  if (currentWord && currentWord !== shown) {
+    currentWord.isFavorite = live.isFavorite;
+    if (live.star_color) currentWord.star_color = live.star_color;
+    else delete currentWord.star_color;
+  }
   saveToLocalStorage();
   updateQuizStarIcon();
 };
@@ -4738,7 +4846,8 @@ window.toggleFlashcardWordStar = function () {
 
 function updateQuizStarIcon() {
   if (!ui.quizStarBtn) return;
-  paintStarButton(ui.quizStarBtn, currentWord);
+  // 복습 화면에서는 복습 중인 단어의 별 상태를 보여 준다.
+  paintStarButton(ui.quizStarBtn, (quizReview && quizReview.word) ? quizReview.word : currentWord);
 }
 
 function updateFlashcardStarIcon() {
@@ -4915,6 +5024,7 @@ function openFolder(folderName) {
 
   currentFolderId = folderName;
   if (folderName === "⭐ 즐겨찾기") { favFolderFilter = '전체'; favColorFilter = '전체'; }
+  activeTagFilter = '';
   ui.folderTitle.innerText = folderName === "⭐ 즐겨찾기" ? "⭐ 즐겨찾기 폴더" : folderName.replace(/\//g, ' > ');
 
   ui.folderView.style.display = 'none';
@@ -5018,7 +5128,7 @@ function renderFavFilterBar(names, allFav) {
       btn.setAttribute('aria-pressed', favColorFilter === key ? 'true' : 'false');
       btn.setAttribute('data-star-filter', key);
       btn.innerHTML = '<span class="star-filter-dot" style="background:' + STAR_COLORS[key].color + '"></span>' +
-        escapeHTML(STAR_COLORS[key].label) + '<span class="fav-chip-count">' + count + '</span>';
+        escapeHTML(starColorLabel(key)) + '<span class="fav-chip-count">' + count + '</span>';
       btn.addEventListener('click', function () {
         favColorFilter = favColorFilter === key ? '전체' : key;
         renderManageList(ui.inputSearch ? ui.inputSearch.value.toLowerCase().trim() : '');
@@ -5031,6 +5141,69 @@ function renderFavFilterBar(names, allFav) {
 function hideFavFilterBar() {
   const bar = document.getElementById('fav-filter-bar');
   if (bar) { bar.style.display = 'none'; bar.innerHTML = ''; }
+}
+
+// 폴더·즐겨찾기 화면 아래에 붙는 태그 필터 칩 줄
+function renderTagFilterBar(baseList, show) {
+  const bar = document.getElementById('tag-filter-bar');
+  if (!bar) return;
+  const counts = new Map();
+  (baseList || []).forEach(function (w) {
+    wordTags(w).forEach(function (tag) {
+      counts.set(tag, (counts.get(tag) || 0) + 1);
+    });
+  });
+
+  // 고른 태그가 이 화면에 더 이상 없으면 필터를 풀어 준다.
+  if (activeTagFilter) {
+    let found = false;
+    counts.forEach(function (n, tag) {
+      if (tag.toLowerCase() === activeTagFilter.toLowerCase()) found = true;
+    });
+    if (!found) activeTagFilter = '';
+  }
+
+  if (!show || counts.size === 0) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+    return;
+  }
+
+  bar.style.display = 'flex';
+  bar.innerHTML = '';
+
+  const makeChip = function (tag, count) {
+    const active = !!tag && activeTagFilter.toLowerCase() === tag.toLowerCase();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fav-chip tag-chip' + (active ? ' active tag-chip-on' : '');
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.setAttribute('data-tag', tag);
+    btn.innerHTML = escapeHTML(tag ? '#' + tag : '태그 전체') +
+      '<span class="fav-chip-count">' + count + '</span>';
+    btn.addEventListener('click', function () {
+      activeTagFilter = tag;
+      renderManageList(ui.inputSearch ? ui.inputSearch.value.toLowerCase().trim() : '');
+    });
+    return btn;
+  };
+
+  bar.appendChild(makeChip('', (baseList || []).length));
+  Array.from(counts.entries())
+    .sort(function (a, b) { return (b[1] - a[1]) || a[0].localeCompare(b[0]); })
+    .forEach(function (entry) { bar.appendChild(makeChip(entry[0], entry[1])); });
+
+  // 태그를 고른 상태에서는 그 단어들만 바로 훈련할 수 있게 버튼을 붙인다.
+  if (activeTagFilter) {
+    const train = document.createElement('button');
+    train.type = 'button';
+    train.className = 'tag-train-btn';
+    train.id = 'btn-train-tag';
+    train.setAttribute('data-train-tag', activeTagFilter);
+    train.innerText = '🚀 #' + activeTagFilter + ' 훈련';
+    train.addEventListener('click', function () { startTraining(); });
+    bar.appendChild(train);
+  }
 }
 
 function allFavEmptyMessage() {
@@ -5063,6 +5236,12 @@ function renderManageList(filterText) {
   } else {
     hideFavFilterBar();
     currentWords = foldersData[currentFolderId] || [];
+  }
+
+  // 태그 필터: 이 화면에 있는 태그 칩을 먼저 그리고, 고른 태그가 있으면 그 단어만 남긴다.
+  renderTagFilterBar(currentWords.slice(), currentFolderId !== "🗑️ 휴지통");
+  if (activeTagFilter) {
+    currentWords = currentWords.filter(function (w) { return hasWordTag(w, activeTagFilter); });
   }
 
   if (ui.wordCountPill) ui.wordCountPill.innerText = currentWords.length + (getFolderType(currentFolderId) === 'general' ? ' cards' : ' words');
@@ -5184,6 +5363,15 @@ function renderManageList(filterText) {
       folderTag.title = item.currentFolder.replace(/\//g, ' > ');
       subRow.appendChild(folderTag);
     }
+
+    // 단어에 붙인 태그는 작은 배지로 보여 준다.
+    wordTags(item).forEach(function (tag) {
+      const tagBadge = document.createElement('span');
+      tagBadge.className = 'word-tag-badge';
+      tagBadge.setAttribute('data-word-tag', tag);
+      tagBadge.textContent = '#' + tag;
+      subRow.appendChild(tagBadge);
+    });
     textSpan.appendChild(subRow);
 
     // 예문·영영풀이가 있으면 카드에서도 바로 확인할 수 있게 한 줄 보여 준다.
@@ -5426,6 +5614,8 @@ window.openAddWordModal = function () {
     return alert("이 폴더에서는 추가할 수 없습니다. 일반 폴더에서 추가해 주세요.");
   }
   applyAddWordLabels();
+  bindTagEditor('new');
+  setTagEditorTags('new', []);
   ui.addModal.style.display = 'flex';
 };
 
@@ -5466,6 +5656,7 @@ window.closeAddWordModal = function () {
     if (el) el.value = '';
   });
   setPendingWordImage('new', '');
+  setTagEditorTags('new', []);
 };
 
 window.addNewWord = function () {
@@ -5498,6 +5689,8 @@ window.addNewWord = function () {
   const added = foldersData[currentFolderId][foldersData[currentFolderId].length - 1];
   EXTRA_FIELDS.forEach(function (f) { if (!added[f]) delete added[f]; });
   if (!added.image_url) delete added.image_url;
+  // 태그는 '#' 없이 저장하고, 없으면 칸 자체를 만들지 않는다.
+  setWordTags(added, tagEditors.new.tags);
   selectedWordsSet.add(en);
   saveToLocalStorage();
   window.closeAddWordModal();
@@ -6550,6 +6743,21 @@ function renderDetailContent(item, folderName) {
   }
   renderDetailStarRow();
 
+  // 단어에 붙인 태그
+  const tagsBox = document.getElementById('detail-tags');
+  if (tagsBox) {
+    const tags = wordTags(item);
+    tagsBox.innerHTML = '';
+    tags.forEach(function (tag) {
+      const chip = document.createElement('span');
+      chip.className = 'detail-tag';
+      chip.setAttribute('data-detail-tag', tag);
+      chip.textContent = '#' + tag;
+      tagsBox.appendChild(chip);
+    });
+    tagsBox.style.display = tags.length ? 'flex' : 'none';
+  }
+
   const folderEl = document.getElementById('detail-folder');
   const openFolderBtn = document.getElementById('detail-open-folder');
   if (folderEl) {
@@ -6642,6 +6850,8 @@ window.startWordEdit = function () {
   if (exKoEl) exKoEl.value = getWordExampleKo(detailItem);
   if (defEl) defEl.value = getWordDef(detailItem);
   setPendingWordImage('edit', getWordImage(detailItem));
+  bindTagEditor('edit');
+  setTagEditorTags('edit', wordTags(detailItem));
 
   const view = document.getElementById('detail-view');
   const edit = document.getElementById('detail-edit');
@@ -6684,6 +6894,7 @@ window.saveWordEdit = function () {
   ref.word.pos = parsePosInput(posEl ? posEl.value : '');
   ref.word.image_url = pendingWordImage.edit || '';
   if (!ref.word.image_url) delete ref.word.image_url;
+  setWordTags(ref.word, tagEditors.edit.tags);
   if (memo) {
     setWordExtras(ref.word, {});
   } else {
@@ -6713,9 +6924,9 @@ window.openFlashcardModal = function () {
   if (!currentFolderId) return;
   let targetWords = [];
   if (currentFolderId === "⭐ 즐겨찾기") {
-    targetWords = favoriteTargetWords();
+    targetWords = currentViewWords();
   } else {
-    const list = foldersData[currentFolderId] || [];
+    const list = currentViewWords();
     const picked = list.filter(function (w) { return selectedWordsSet.has(w.en); });
     targetWords = picked.length > 0 ? picked : list.slice();
   }
@@ -6815,12 +7026,8 @@ function favoriteTargetWords() {
 }
 
 function collectQuizTargetWords() {
-  let targetWords = [];
-  if (currentFolderId === "⭐ 즐겨찾기") {
-    targetWords = favoriteTargetWords();
-  } else {
-    targetWords = (foldersData[currentFolderId] || []).slice();
-  }
+  // 화면에 보이는 단어(폴더·즐겨찾기 칩·태그 필터)를 그대로 훈련 대상으로 쓴다.
+  let targetWords = currentViewWords();
   // '훈련할 단어만 골라서 시작'으로 들어온 경우: 고른 단어만 훈련 대상이다.
   if (quizSelectionEns && quizSelectionEns.length) {
     const wanted = {};
@@ -6830,11 +7037,14 @@ function collectQuizTargetWords() {
   return targetWords;
 }
 
-// 지금 화면(폴더/즐겨찾기 필터)에서 보이는 단어 목록. 즐겨찾기는 원본 폴더 정보가 붙은 복사본이다.
+// 지금 화면(폴더/즐겨찾기 필터/태그 필터)에서 보이는 단어 목록. 즐겨찾기는 원본 폴더 정보가 붙은 복사본이다.
 function currentViewWords() {
   if (!currentFolderId) return [];
-  if (currentFolderId === "⭐ 즐겨찾기") return favoriteTargetWords();
-  return (foldersData[currentFolderId] || []).slice();
+  let list;
+  if (currentFolderId === "⭐ 즐겨찾기") list = favoriteTargetWords();
+  else list = (foldersData[currentFolderId] || []).slice();
+  if (activeTagFilter) list = list.filter(function (w) { return hasWordTag(w, activeTagFilter); });
+  return list;
 }
 
 // 그중 검색어까지 적용해 실제로 화면에 보이는 단어 목록
@@ -7142,7 +7352,8 @@ window.startTraining = function () {
   const words = collectQuizTargetWords();
   if (!words.length) return alert('훈련할 단어가 없어요. 먼저 단어를 추가해 주세요!');
   pendingQuizLang = folderLang(currentFolderId);
-  const saved = findQuizProgressEntry(currentFolderId, null);
+  // 태그로 걸러 훈련할 때는 폴더 전체 기록을 이어 받지 않고 그 태그 단어로 새로 시작한다.
+  const saved = activeTagFilter ? null : findQuizProgressEntry(currentFolderId, null);
   if (saved) {
     pendingResumeRecord = saved.rec;
     pendingResumeKey = saved.key;
@@ -7195,7 +7406,7 @@ window.resumeQuizProgress = function () {
   window.closeQuizResumeModal();
   if (!rec || rec.folderKey !== currentFolderId) return openQuizModeModal();
 
-  const pool = currentFolderId === '⭐ 즐겨찾기' ? favoriteTargetWords() : (foldersData[currentFolderId] || []);
+  const pool = currentViewWords();
   const byEn = function (en) { return pool.find(function (w) { return w && w.en === en; }) || null; };
   const items = (rec.items || []).map(byEn).filter(Boolean);
   if (!items.length) {
@@ -8510,17 +8721,141 @@ function beginFolderDrag(event, path, item) {
   window.addEventListener('pointercancel', endFolderDrag, true);
 }
 
-// ── (2) 별표 색깔 ────────────────────────────────
+// ── (2) 별표 색깔 (10색) ────────────────────────
+// 예전 5색(노랑·빨강·파랑·초록·보라) 키는 그대로 두어 DB에 저장된 색이 깨지지 않는다.
 const STAR_COLORS = {
   yellow: { label: '노랑', color: '#f5b301' },
+  orange: { label: '주황', color: '#f97316' },
   red: { label: '빨강', color: '#ef4444' },
+  pink: { label: '분홍', color: '#ec4899' },
+  purple: { label: '보라', color: '#8b5cf6' },
   blue: { label: '파랑', color: '#2563eb' },
+  sky: { label: '하늘', color: '#0ea5e9' },
+  mint: { label: '민트', color: '#14b8a6' },
   green: { label: '초록', color: '#10b981' },
-  purple: { label: '보라', color: '#8b5cf6' }
+  gray: { label: '회색', color: '#64748b' }
 };
 const STAR_COLOR_KEYS = Object.keys(STAR_COLORS);
+// 색마다 붙인 이름(라벨)은 단어 데이터와 분리해 이 기기에만 저장한다.
+const STAR_COLOR_NAMES_KEY = 'my_vocab_star_color_names_v1';
+const STAR_COLOR_NAME_MAX = 12;
 let lastStarColor = 'yellow';
 let starPaletteTarget = null;
+
+function loadStarColorNames() {
+  const raw = readRawData(STAR_COLOR_NAMES_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    const out = {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+    STAR_COLOR_KEYS.forEach(function (key) {
+      const name = String(parsed[key] == null ? '' : parsed[key]).trim().slice(0, STAR_COLOR_NAME_MAX);
+      // 기본 이름과 같으면 굳이 저장하지 않는다.
+      if (name && name !== STAR_COLORS[key].label) out[key] = name;
+    });
+    return out;
+  } catch (e) {
+    return {};
+  }
+}
+
+let starColorNames = loadStarColorNames();
+
+// 화면에 보여 줄 색 이름: 내가 붙인 이름이 있으면 그것, 없으면 기본 이름.
+function starColorLabel(key) {
+  const k = STAR_COLORS[key] ? key : 'yellow';
+  return starColorNames[k] || STAR_COLORS[k].label;
+}
+
+function persistStarColorNames() {
+  if (Object.keys(starColorNames).length) writeRawData(STAR_COLOR_NAMES_KEY, JSON.stringify(starColorNames));
+  else writeRawData(STAR_COLOR_NAMES_KEY, '{}');
+}
+
+// 저장 공간(체험/클라우드)이 바뀌면 그 공간에 맞는 색 이름을 다시 읽는다.
+function reloadStarColorNames() {
+  starColorNames = loadStarColorNames();
+}
+
+function buildStarNameRows() {
+  const box = document.getElementById('star-name-rows');
+  if (!box) return;
+  box.innerHTML = '';
+  STAR_COLOR_KEYS.forEach(function (key) {
+    const row = document.createElement('div');
+    row.className = 'star-name-row';
+    row.setAttribute('data-star-color', key);
+
+    const swatch = document.createElement('span');
+    swatch.className = 'star-name-swatch';
+    swatch.style.background = STAR_COLORS[key].color;
+    row.appendChild(swatch);
+
+    const def = document.createElement('span');
+    def.className = 'star-name-default';
+    def.innerText = STAR_COLORS[key].label;
+    row.appendChild(def);
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'star-name-input';
+    input.maxLength = STAR_COLOR_NAME_MAX;
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('data-star-name', key);
+    input.placeholder = STAR_COLORS[key].label + ' 대신 쓸 이름';
+    input.value = starColorNames[key] || '';
+    row.appendChild(input);
+
+    box.appendChild(row);
+  });
+}
+
+window.openStarNameModal = function () {
+  window.closeStarPalette();
+  buildStarNameRows();
+  const m = document.getElementById('star-name-modal');
+  if (m) m.style.display = 'flex';
+};
+
+window.closeStarNameModal = function () {
+  const m = document.getElementById('star-name-modal');
+  if (m) m.style.display = 'none';
+};
+
+window.resetStarColorNames = function () {
+  const box = document.getElementById('star-name-rows');
+  if (box) Array.prototype.forEach.call(box.querySelectorAll('input[data-star-name]'), function (input) { input.value = ''; });
+  starColorNames = {};
+  persistStarColorNames();
+  refreshStarNameViews();
+};
+
+// 색 이름을 저장하고, 이름을 쓰는 화면(팝오버·목록·즐겨찾기 칩)을 다시 그린다.
+window.saveStarColorNames = function () {
+  const box = document.getElementById('star-name-rows');
+  const next = {};
+  if (box) {
+    Array.prototype.forEach.call(box.querySelectorAll('input[data-star-name]'), function (input) {
+      const key = input.getAttribute('data-star-name');
+      const name = String(input.value || '').trim().replace(/\s+/g, ' ').slice(0, STAR_COLOR_NAME_MAX);
+      if (key && name && STAR_COLORS[key] && name !== STAR_COLORS[key].label) next[key] = name;
+    });
+  }
+  starColorNames = next;
+  persistStarColorNames();
+  window.closeStarNameModal();
+  refreshStarNameViews();
+  if (typeof showToast === 'function') showToast('🏷️ 색 이름을 저장했어요.');
+};
+
+function refreshStarNameViews() {
+  refreshStarViews();
+  const pal = document.getElementById('star-palette');
+  if (pal && pal.classList.contains('show') && starPaletteTarget) {
+    buildStarPaletteDots(starPaletteTarget.word && starPaletteTarget.word.isFavorite ? wordStarColor(starPaletteTarget.word) : null);
+  }
+}
 
 function wordStarColor(w) {
   const key = w && w.star_color;
@@ -8535,7 +8870,7 @@ function paintStarButton(btn, w) {
   btn.innerHTML = fav ? '★' : '☆';
   btn.classList.toggle('on', fav);
   btn.style.color = fav ? starColorValue(w) : '#cbd5e1';
-  btn.title = fav ? ('즐겨찾기 · ' + STAR_COLORS[wordStarColor(w)].label + ' 별표') : '즐겨찾기 (길게 누르면 색 고르기)';
+  btn.title = fav ? ('즐겨찾기 · ' + starColorLabel(wordStarColor(w)) + ' 별표') : '즐겨찾기 (길게 누르면 색 고르기)';
 }
 
 function buildStarPaletteDots(currentKey) {
@@ -8547,8 +8882,8 @@ function buildStarPaletteDots(currentKey) {
     dot.type = 'button';
     dot.className = 'star-dot' + (currentKey === key ? ' active' : '');
     dot.style.background = STAR_COLORS[key].color;
-    dot.title = STAR_COLORS[key].label;
-    dot.setAttribute('aria-label', STAR_COLORS[key].label + ' 별표');
+    dot.title = starColorLabel(key);
+    dot.setAttribute('aria-label', starColorLabel(key) + ' 별표');
     dot.setAttribute('data-star-color', key);
     dot.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -8678,8 +9013,8 @@ function renderDetailStarRow() {
     dot.type = 'button';
     dot.className = 'star-dot' + (active === key ? ' active' : '');
     dot.style.background = STAR_COLORS[key].color;
-    dot.title = STAR_COLORS[key].label;
-    dot.setAttribute('aria-label', STAR_COLORS[key].label + ' 별표');
+    dot.title = starColorLabel(key);
+    dot.setAttribute('aria-label', starColorLabel(key) + ' 별표');
     dot.setAttribute('data-star-color', key);
     dot.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -8695,6 +9030,200 @@ window.setDetailStarColor = function (colorKey) {
   const ref = liveWordRef(detailItem, detailFolder);
   setWordStarColor(ref, colorKey);
 };
+
+// ── (2-1) 단어 태그 ────────────────────────────
+// 단어에는 '#' 없이 저장하고(예: tags: ['기말','헷갈림']), 화면에는 '#기말'로 보여 준다.
+const WORD_TAG_MAX_COUNT = 12;
+const WORD_TAG_MAX_LEN = 16;
+
+function normalizeTagText(raw) {
+  const t = String(raw == null ? '' : raw)
+    .replace(/\uFEFF/g, '')
+    .trim()
+    .replace(/#/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t.slice(0, WORD_TAG_MAX_LEN);
+}
+
+// 쉼표·세미콜론·줄바꿈·공백으로 나뉜 글자를 태그 목록으로 만든다.
+function parseTagTokens(raw) {
+  return String(raw == null ? '' : raw)
+    .split(/[,;\n\r\t]+|\s+/)
+    .map(normalizeTagText)
+    .filter(Boolean);
+}
+
+// 중복(대소문자 무시)을 걸러 낸 태그 배열
+function normalizeTagList(list) {
+  const out = [];
+  const seen = {};
+  (Array.isArray(list) ? list : []).forEach(function (raw) {
+    const t = normalizeTagText(raw);
+    if (!t) return;
+    const key = t.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = 1;
+    if (out.length < WORD_TAG_MAX_COUNT) out.push(t);
+  });
+  return out;
+}
+
+function wordTags(w) {
+  if (!w || !Array.isArray(w.tags)) return [];
+  return normalizeTagList(w.tags);
+}
+
+function hasWordTag(w, tag) {
+  const target = String(tag || '').toLowerCase();
+  if (!target) return true;
+  return wordTags(w).some(function (t) { return t.toLowerCase() === target; });
+}
+
+// 태그가 없으면 words.tags 칸 자체를 지워 저장 용량을 아끼다.
+function setWordTags(w, list) {
+  if (!w) return;
+  const tags = normalizeTagList(list);
+  if (tags.length) w.tags = tags;
+  else delete w.tags;
+}
+
+// 앱 전체(휴지통 제외)에서 쓰인 태그와 개수
+function usedTagCounts() {
+  const counts = new Map();
+  Object.keys(foldersData || {}).forEach(function (folder) {
+    if (folder === '🗑️ 휴지통' || folder === '⭐ 즐겨찾기') return;
+    (foldersData[folder] || []).forEach(function (w) {
+      wordTags(w).forEach(function (tag) {
+        const hit = counts.get(tag);
+        if (hit) hit.count += 1;
+        else counts.set(tag, { tag: tag, count: 1 });
+      });
+    });
+  });
+  return Array.from(counts.values());
+}
+
+// ── 태그 입력기(추가·수정 모달에서 함께 쓴다) ──
+const tagEditors = { new: { tags: [] }, edit: { tags: [] } };
+
+function tagEditorEls(kind) {
+  return {
+    input: document.getElementById(kind + '-tag-input'),
+    box: document.getElementById(kind + '-tag-box'),
+    suggest: document.getElementById(kind + '-tag-suggest')
+  };
+}
+
+function setTagEditorTags(kind, list) {
+  tagEditors[kind].tags = normalizeTagList(list);
+  renderTagEditor(kind);
+}
+
+function renderTagEditor(kind) {
+  const els = tagEditorEls(kind);
+  if (!els.box || !els.input) return;
+  Array.prototype.forEach.call(els.box.querySelectorAll('.tag-chip-edit'), function (el) { el.remove(); });
+  tagEditors[kind].tags.forEach(function (tag) {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip-edit';
+    chip.setAttribute('data-tag', tag);
+
+    const label = document.createElement('span');
+    label.textContent = '#' + tag;
+    chip.appendChild(label);
+
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', tag + ' 태그 지우기');
+    x.setAttribute('data-remove-tag', tag);
+    x.textContent = '×';
+    x.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      removeTagFromEditor(kind, tag);
+    });
+    chip.appendChild(x);
+    els.box.insertBefore(chip, els.input);
+  });
+  renderTagSuggestions(kind);
+}
+
+// 이미 쓴 태그를 한 번에 붙일 수 있게 추천 칩을 보여 준다.
+function renderTagSuggestions(kind) {
+  const els = tagEditorEls(kind);
+  if (!els.suggest) return;
+  els.suggest.innerHTML = '';
+  const mine = tagEditors[kind].tags.map(function (t) { return t.toLowerCase(); });
+  const pool = usedTagCounts()
+    .filter(function (item) { return mine.indexOf(item.tag.toLowerCase()) === -1; })
+    .sort(function (a, b) { return (b.count - a.count) || a.tag.localeCompare(b.tag); })
+    .slice(0, 6);
+  if (!pool.length) return;
+  pool.forEach(function (item) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tag-suggest-chip';
+    btn.setAttribute('data-suggest-tag', item.tag);
+    btn.textContent = '#' + item.tag + ' +';
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      addTagsToEditor(kind, item.tag);
+    });
+    els.suggest.appendChild(btn);
+  });
+}
+
+function addTagsToEditor(kind, rawText) {
+  const state = tagEditors[kind];
+  const before = state.tags.length;
+  state.tags = normalizeTagList(state.tags.concat(parseTagTokens(rawText)));
+  renderTagEditor(kind);
+  return state.tags.length - before;
+}
+
+function removeTagFromEditor(kind, tag) {
+  const target = String(tag || '').toLowerCase();
+  tagEditors[kind].tags = tagEditors[kind].tags.filter(function (t) { return t.toLowerCase() !== target; });
+  renderTagEditor(kind);
+}
+
+// 입력 칸에 남은 글자를 태그로 확정한다(엔터·쉼표·공백·포커스 아웃).
+function commitTagEditorInput(kind) {
+  const els = tagEditorEls(kind);
+  if (!els.input) return;
+  const value = String(els.input.value || '');
+  if (!value.trim()) return;
+  els.input.value = '';
+  addTagsToEditor(kind, value);
+}
+
+function bindTagEditor(kind) {
+  const els = tagEditorEls(kind);
+  if (!els.input || els.input.getAttribute('data-tag-bound') === '1') return;
+  els.input.setAttribute('data-tag-bound', '1');
+  els.input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      commitTagEditorInput(kind);
+      return;
+    }
+    // 글자를 지우다가 빈 칸에서 백스페이스 → 마지막 태그 지우기
+    if (e.key === 'Backspace' && !els.input.value) {
+      const tags = tagEditors[kind].tags;
+      if (tags.length) {
+        e.preventDefault();
+        removeTagFromEditor(kind, tags[tags.length - 1]);
+      }
+    }
+  });
+  // 한글 조합 입력을 방해하지 않도록, 글자가 들어온 뒤에 쉼표·공백을 나눈다.
+  els.input.addEventListener('input', function () {
+    if (/[,;\n]/.test(els.input.value) || /\s/.test(els.input.value)) commitTagEditorInput(kind);
+  });
+  els.input.addEventListener('blur', function () { commitTagEditorInput(kind); });
+}
 
 // ── (3) 단어 사진 첨부 (캔버스로 줄여서 저장) ────────────────
 const WORD_IMAGE_MAX_SIDE = 600;
@@ -9373,9 +9902,11 @@ cloud.extraColumns = null;   // null = 아직 모름, true/false = 확임됨
 cloud.folderColumns = null;  // folders.sort_order·is_favorite 사용 가능 여부
 cloud.imageColumns = null;   // words.image_url 사용 가능 여부
 cloud.starColumns = null;    // words.star_color 사용 가능 여부
+cloud.tagColumns = null;     // words.tags 사용 가능 여부
 let extrasNoticeShown = false;
 let folderColumnsNoticeShown = false;
 let wordColumnsNoticeShown = false;
+let tagColumnsNoticeShown = false;
 
 function isMissingColumnError(err) {
   if (!err) return false;
@@ -9422,14 +9953,23 @@ function notifyWordColumnsUnavailable(which) {
   }
 }
 
+function notifyTagColumnsUnavailable() {
+  if (tagColumnsNoticeShown) return;
+  tagColumnsNoticeShown = true;
+  if (typeof showToast === 'function') {
+    showToast('ℹ️ 태그 칸이 DB에 아직 없어 이 기기에만 저장돼요. Supabase에 tags 칸을 추가하면 서버에도 함께 저장됩니다.');
+  }
+}
+
 async function cloudSyncWords(sb, userId, snap) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     try {
       await cloudSyncWordsCore(sb, userId, snap);
       return;
     } catch (err) {
       if (!isMissingColumnError(err)) throw err;
       // 나중에 추가한 선택 칸부터 하나씩 접어 가며 다시 보낸다.
+      if (cloud.tagColumns !== false) { cloud.tagColumns = false; notifyTagColumnsUnavailable(); continue; }
       if (cloud.imageColumns !== false) { cloud.imageColumns = false; notifyWordColumnsUnavailable('image'); continue; }
       if (cloud.starColumns !== false) { cloud.starColumns = false; notifyWordColumnsUnavailable('star'); continue; }
       if (cloud.extraColumns !== false) { cloud.extraColumns = false; notifyExtrasUnavailable(); continue; }
@@ -9465,6 +10005,7 @@ async function cloudSyncWordsCore(sb, userId, snap) {
     if (cloud.extraColumns !== false) Object.assign(fields, wordExtraFields(w));
     if (cloud.imageColumns !== false) fields.image_url = getWordImage(w);
     if (cloud.starColumns !== false) fields.star_color = wordStarColor(w);
+    if (cloud.tagColumns !== false) fields.tags = wordTags(w);
     keep.add(w._id);
 
     const saved = cloud.wordRows.get(w._id);
@@ -9475,10 +10016,10 @@ async function cloudSyncWordsCore(sb, userId, snap) {
 
     const changes = {};
     Object.keys(fields).forEach(function (k) {
-      if (k === 'pos') {
-        const a = JSON.stringify(fields.pos);
-        const b = JSON.stringify(Array.isArray(saved.pos) ? saved.pos : []);
-        if (a !== b) changes.pos = fields.pos;
+      if (k === 'pos' || k === 'tags') {
+        const a = JSON.stringify(fields[k]);
+        const b = JSON.stringify(Array.isArray(saved[k]) ? saved[k] : []);
+        if (a !== b) changes[k] = fields[k];
         return;
       }
       if (fields[k] !== saved[k]) changes[k] = fields[k];
@@ -9558,6 +10099,7 @@ function cloudRebuildMaps(snap) {
     if (cloud.extraColumns !== false) Object.assign(rec, wordExtraFields(w));
     if (cloud.imageColumns !== false) rec.image_url = getWordImage(w);
     if (cloud.starColumns !== false) rec.star_color = wordStarColor(w);
+    if (cloud.tagColumns !== false) rec.tags = wordTags(w);
     wordRows.set(w._id, rec);
   });
 
@@ -9632,6 +10174,16 @@ async function cloudLoadAll() {
 
   // DB에서 불러오기 전에 이 기기에 담아 둔 폴더 순서·즐겨찾기를 먼저 기록해 둔다.
   const cachedMeta = loadFolderMeta();
+  // 이 기기(클라우드 모드)에 마지막으로 저장한 단어들 — DB에 아직 없는 선택 칸(태그·예문)을 되살리는 데 쓴다.
+  let cachedFolders = null;
+  try {
+    const rawCache = readRawData(LOCAL_STORAGE_KEY);
+    if (rawCache) {
+      const parsedCache = JSON.parse(rawCache);
+      if (parsedCache && typeof parsedCache === 'object' && !Array.isArray(parsedCache)) cachedFolders = parsedCache;
+    }
+  } catch (e) { cachedFolders = null; }
+  const cacheSource = cachedFolders || foldersData;
 
   const byCreatedAt = function (a, b) {
     return String(a.created_at || '').localeCompare(String(b.created_at || ''));
@@ -9692,11 +10244,12 @@ async function cloudLoadAll() {
 
   const wordRows = new Map();
   const firstWordRow = (wordsRes.data || [])[0];
-  // words 테이블에 예문·사진·별색 칸이 있는지 실제 행을 보고 판단한다.
+  // words 테이블에 예문·사진·별색·태그 칸이 있는지 실제 행을 보고 판단한다.
   if (firstWordRow) {
     cloud.extraColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'example_sentence');
     cloud.imageColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'image_url');
     cloud.starColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'star_color');
+    cloud.tagColumns = Object.prototype.hasOwnProperty.call(firstWordRow, 'tags');
   }
   (wordsRes.data || []).slice().sort(byCreatedAt).forEach(function (row) {
     const path = pathById.get(row.folder_id) || '';
@@ -9723,6 +10276,9 @@ async function cloudLoadAll() {
     if (cloud.starColumns && row.star_color && STAR_COLORS[String(row.star_color)]) {
       w.star_color = String(row.star_color);
     }
+    if (cloud.tagColumns && Array.isArray(row.tags)) {
+      setWordTags(w, row.tags);
+    }
     const rec = {
       folder_id: row.folder_id,
       en: w.en,
@@ -9732,6 +10288,7 @@ async function cloudLoadAll() {
       is_trashed: !!row.is_trashed
     };
     if (cloud.extraColumns !== false) Object.assign(rec, wordExtraFields(w));
+    if (cloud.tagColumns !== false) rec.tags = wordTags(w);
     wordRows.set(row.id, rec);
 
     if (!row.is_trashed && path && data[path]) {
@@ -9763,8 +10320,8 @@ async function cloudLoadAll() {
   //    DB에 예문 칸이 아직 없으면, 이 기기에 적어 둔 예문을 같은 단어에 이어 붙인다.
   if (!cloud.extraColumns) {
     const localExtras = new Map();
-    Object.keys(foldersData || {}).forEach(function (f) {
-      (foldersData[f] || []).forEach(function (w) {
+    Object.keys(cacheSource || {}).forEach(function (f) {
+      (cacheSource[f] || []).forEach(function (w) {
         if (w && w.en && hasWordExtras(w)) {
           localExtras.set(w.en, {
             example_sentence: getWordExample(w),
@@ -9782,6 +10339,25 @@ async function cloudLoadAll() {
           if (extra.example_sentence) w.example_sentence = extra.example_sentence;
           if (extra.example_ko) w.example_ko = extra.example_ko;
           if (extra.eng_def) w.eng_def = extra.eng_def;
+        });
+      });
+    }
+  }
+
+  // DB에 태그 칸이 아직 없으면, 이 기기에 붙여 둔 태그를 같은 단어에 이어 붙인다.
+  if (!cloud.tagColumns) {
+    const localTags = new Map();
+    Object.keys(cacheSource || {}).forEach(function (f) {
+      (cacheSource[f] || []).forEach(function (w) {
+        const tags = wordTags(w);
+        if (w && w.en && tags.length) localTags.set(w.en, tags);
+      });
+    });
+    if (localTags.size) {
+      Object.keys(data).forEach(function (f) {
+        (data[f] || []).forEach(function (w) {
+          const tags = localTags.get(w.en);
+          if (tags && tags.length && !wordTags(w).length) setWordTags(w, tags);
         });
       });
     }
@@ -9822,6 +10398,7 @@ async function cloudLoadAll() {
 
   // DB에 예문 칸이 없으면 한 번만 조용히 알려 준다.
   if (cloud.extraColumns === false) notifyExtrasUnavailable();
+  if (cloud.tagColumns === false) notifyTagColumnsUnavailable();
 }
 
 function applyLoadedDataToUI() {
@@ -9955,6 +10532,7 @@ async function enterCloudSession(session) {
   cloud.ready = false;
   cloud.loaded = false;
   storageNamespace = 'cloud:';
+  reloadStarColorNames();
   setGuestFlag(false);
   showAuthScreen(false);
   setCloudStatus('loading');
@@ -9990,6 +10568,7 @@ function enterGuestMode() {
   setGuestFlag(true);
   cloud.ready = false;
   storageNamespace = '';
+  reloadStarColorNames();
   showAuthScreen(false);
   ensureAppBooted();
   updateAccountBar();
@@ -10020,6 +10599,7 @@ async function retryCloudLoad() {
   setCloudStatus('loading');
   try {
     storageNamespace = 'cloud:';
+    reloadStarColorNames();
     // 오프라인·권한 오류로 처음 불러오기에 실패한 동안 이 기기에서 만든 내용은
     // 연결이 돌아오면 DB로 올려서 잃지 않게 한다.
     const local = cloudCollectLocalState();
