@@ -781,7 +781,7 @@ body {
   font-family: inherit;
 }
 .add-word-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-line); }
-.quiz-card { justify-content: center; padding: 28px 18px; overflow-y: auto; }
+.quiz-card { justify-content: center; padding: 14px 18px calc(14px + var(--safe-bottom)); overflow-y: auto; }
 .quiz-word-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 .english-word {
   font-size: 2rem;
@@ -1174,10 +1174,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* ── 퀴즈 채점 팁: 작은 ? 버튼 + 가벼운 팝오버 ── */
 .quiz-mini-bar {
-  position: absolute;
-  top: 7px;
-  left: 10px;
-  right: 10px;
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1785,10 +1784,28 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
 .quiz-word-image img { max-width: 100%; max-height: 130px; border-radius: 12px; border: 1px solid var(--line); object-fit: contain; }
 
 /* ── 훈련 중 남은 단어 수 ───────────────────── */
-.quiz-mini-center { flex: 1 1 auto; display: flex; justify-content: center; }
+.quiz-mini-center { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; align-items: center; }
 .quiz-remaining {
-  font-size: 0.71rem; font-weight: 700; color: #b6c0cd;
+  flex: 0 0 auto;
+  font-size: 0.78rem; font-weight: 800; color: #8c96a6;
   letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+  /* 파란 배경 위에서도 또렷하게 읽히도록 연한 흰 알약 배경을 준다. */
+  background: rgba(255, 255, 255, .92);
+  border-radius: 999px;
+  padding: 3px 10px;
+  line-height: 1.4;
+}
+.quiz-remaining:empty { display: none; }
+/* 좁은 화면: 이전/다음·? 버튼을 줄여 '남은 단어'가 절대 찌그러지지 않게 한다. */
+@media (max-width: 400px) {
+  .quiz-mini-bar { gap: 4px; }
+  .quiz-mini-btn { padding: 4px 7px; font-size: 0.68rem; }
+  .quiz-mini-right { margin-left: 2px; }
+}
+@media (max-width: 340px) {
+  .quiz-mini-left { gap: 3px; }
+  .quiz-mini-btn { padding: 4px 6px; font-size: 0.65rem; }
+  .quiz-remaining { font-size: 0.74rem; }
 }
 
 /* ── 사진 인식 결과 미리보기 ────────────────── */
@@ -2000,21 +2017,22 @@ body.folder-dragging, body.folder-dragging * { cursor: grabbing !important; -web
       </div>
     </header>
 
-    <main class="card quiz-card" id="quiz-card">
-      <div class="quiz-mini-bar">
-        <div class="quiz-mini-left">
-          <button type="button" class="quiz-mini-btn" id="btn-prev-q" onclick="goToPrevQuestion()" disabled>◀ 이전</button>
-          <button type="button" class="quiz-mini-btn" id="btn-next-q" onclick="goToNextQuestion()" disabled>다음 ▶</button>
-        </div>
-        <div class="quiz-mini-center">
-          <span id="quiz-remaining" class="quiz-remaining"></span>
-        </div>
-        <div class="quiz-mini-right">
-          <button type="button" class="quiz-tip-btn" id="quiz-tip-btn" onclick="toggleQuizTip(event)" title="채점 팁 보기" aria-label="채점 팁 보기" aria-expanded="false">?</button>
-          <div class="quiz-tip-pop" id="quiz-tip-pop" style="display: none;"></div>
-        </div>
+    <!-- 훈련 도구 줄: 스크롤되는 카드 밖에 두어 '남은 단어'가 좁은 화면에서도 항상 보이게 한다. -->
+    <div class="quiz-mini-bar">
+      <div class="quiz-mini-left">
+        <button type="button" class="quiz-mini-btn" id="btn-prev-q" onclick="goToPrevQuestion()" disabled>◀ 이전</button>
+        <button type="button" class="quiz-mini-btn" id="btn-next-q" onclick="goToNextQuestion()" disabled>다음 ▶</button>
       </div>
+      <div class="quiz-mini-center">
+        <span id="quiz-remaining" class="quiz-remaining"></span>
+      </div>
+      <div class="quiz-mini-right">
+        <button type="button" class="quiz-tip-btn" id="quiz-tip-btn" onclick="toggleQuizTip(event)" title="채점 팁 보기" aria-label="채점 팁 보기" aria-expanded="false">?</button>
+        <div class="quiz-tip-pop" id="quiz-tip-pop" style="display: none;"></div>
+      </div>
+    </div>
 
+    <main class="card quiz-card" id="quiz-card">
       <div class="quiz-review-bar" id="quiz-review-bar" style="display: none;">
         <span>🔎 이전 문제를 보고 있어요</span>
         <button type="button" class="btn btn-primary btn-sm" id="btn-review-back" onclick="returnToCurrentQuestion()">▶ 지금 문제로</button>
@@ -7017,10 +7035,21 @@ function saveQuizProgressNow() {
   const cur = isTrack ? trackQueue : currentQueue;
   const nxt = isTrack ? trackNext : nextQueue;
   const round = (isTrack && trackRound) ? trackRound.items : [];
+  const activeWord = isTrack ? trackCurrent : currentWord;
+  const currentEn = (activeWord && activeWord.en) || '';
   const remaining = [];
-  [].concat(cur || [], nxt || [], round || []).forEach(function (w) {
-    if (w && w.en && remaining.indexOf(w.en) === -1) remaining.push(w.en);
+  const addRemaining = function (en) {
+    if (en && remaining.indexOf(en) === -1) remaining.push(en);
+  };
+  [].concat(cur || [], nxt || []).forEach(function (w) { addRemaining(w && w.en); });
+  // 짝짓기에서 이미 맞힌 카드는 "남은 단어"가 아니므로 뺀다.
+  (round || []).forEach(function (w) {
+    if (!w || !w.en) return;
+    if (trackRound && (trackRound.matched || []).indexOf(w.en) !== -1) return;
+    addRemaining(w.en);
   });
+  // 화면에 떠 있는(아직 답하지 않은) 단어도 남은 단어에 포함해야 "완료" 수가 어긋나지 않는다.
+  addRemaining(currentEn);
   const totalCount = activeQuizWords.length;
   const mode = quizModeKey();
   const record = {
@@ -7201,6 +7230,14 @@ window.resumeQuizProgress = function () {
     trackQueue = []; trackNext = []; trackRound = null; trackCurrent = null;
     updateReviewUI();
     updatePrevButton();
+    // 나가기 직전에 화면에 떠 있던 단어를 그대로 다시 보여 준다(다음 단어로 건너뛰지 않는다).
+    const resumeWord = rec.current ? byEn(rec.current) : null;
+    if (resumeWord) {
+      currentWord = resumeWord;
+      renderCard();
+      return;
+    }
+    currentWord = null;
     if (!currentQueue.length && !nextQueue.length) { initGame(currentStage); return; }
     loadNextWord();
     return;
@@ -7220,7 +7257,8 @@ window.resumeQuizProgress = function () {
       return;
     }
   }
-  if (currentStage !== 1 && trackCurrent) { renderTrackCard(); return; }
+  // 1단계에서도 방금 풀던 예문·영영풀이가 그대로 나오게 한다(예전에는 1단계만 건너뛰었다).
+  if (trackCurrent) { renderTrackCard(); return; }
   nextTrackQuestion();
 };
 
@@ -7588,6 +7626,7 @@ function paintMatchRound() {
   else if (picked) status.innerText = '이제 짝이 맞는 카드를 눌러 주세요. (' + trackRound.matched.length + '/' + trackRound.items.length + ')';
   else status.innerText = '왼쪽 카드를 누른 뒤 오른쪽에서 짝을 골라 주세요. (' + trackRound.matched.length + '/' + trackRound.items.length + ')';
   cont.appendChild(status);
+  updateQuizRemaining();
 }
 
 function pickMatchCard(side, en) {
@@ -8749,16 +8788,39 @@ function quizRemainingCount() {
     queued = (currentQueue ? currentQueue.length : 0) + (nextQueue ? nextQueue.length : 0);
   } else {
     queued = (trackQueue ? trackQueue.length : 0) + (trackNext ? trackNext.length : 0);
+    // 짝짓기(2단계)에서는 아직 맞히지 않은 카드도 남은 단어로 센다.
+    if (trackRound && trackRound.items) {
+      queued += trackRound.items.filter(function (w) {
+        return w && (trackRound.matched || []).indexOf(w.en) === -1;
+      }).length;
+    }
   }
-  const onScreen = (currentWord || trackCurrent) ? 1 : 0;
+  // 화면에 떠 있는(아직 답하지 않은) 단어. 짝짓기 중에는 trackCurrent가 null이다.
+  const onScreen = (quizTrack === 'basic' ? !!currentWord : !!trackCurrent) ? 1 : 0;
   return Math.max(0, queued + onScreen);
+}
+
+// "남은 단어 12개" 대신 "13/60"처럼 간결하게: 지금 몇 번째 문제인지 / 이번 훈련 전체 단어 수
+function quizProgressText() {
+  const total = activeQuizWords.length;
+  if (!total) return '';
+  const rem = Math.min(total, quizRemainingCount());
+  const pos = Math.min(total, Math.max(1, total - rem + 1));
+  return pos + '/' + total;
 }
 
 function updateQuizRemaining() {
   const el = document.getElementById('quiz-remaining');
   if (!el) return;
-  if (!ui.quizView || ui.quizView.style.display === 'none') { el.innerText = ''; return; }
-  el.innerText = '남은 단어 ' + quizRemainingCount() + '개';
+  if (!ui.quizView || ui.quizView.style.display === 'none') {
+    el.innerText = '';
+    el.setAttribute('aria-label', '');
+    return;
+  }
+  const text = quizProgressText();
+  el.innerText = text;
+  // 화면에는 "3/12"만 보이고, 읽어 주는 기기는 풀어서 읽도록.
+  el.setAttribute('aria-label', text ? '진행 ' + text + ', 남은 단어 ' + quizRemainingCount() + '개' : '');
 }
 
 function renderQuizWordImage(word) {
